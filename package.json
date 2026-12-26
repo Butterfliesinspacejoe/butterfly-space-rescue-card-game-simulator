@@ -1,0 +1,11 @@
+{
+  "name": "butterfly-space-rescue-card-game-simulator",
+  "version": "1.0.0",
+  "description": "Playable phone and computer card game simulator for Butterfly Space Rescue with official rules enforcement and automated AI opponents.",
+  "type": "module",
+  "scripts": {
+    "test": "node tests/verify_engine.mjs",
+    "build": "node scripts/build-standalone.mjs",
+    "start": "python3 -m http.server 4173"
+  }
+}
