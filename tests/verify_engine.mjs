@@ -10,6 +10,7 @@ import {
   resolvePendingChoice,
 } from '../src/engine.js';
 import { chooseAiAction, chooseAiResolution } from '../src/ai.js';
+import { createTutorialGame, getTutorialGuidance } from '../src/tutorial.js';
 
 function testDeckCompositionAndSetup() {
   const s = createGame({ playerCount: 4, winTarget: 3, seed: 42 });
@@ -280,11 +281,63 @@ function testMonteCarloSimulations() {
   console.log(`✅ All ${totalGames} Monte Carlo games completed cleanly! Avg turns/game: ${(totalTurns / totalGames).toFixed(1)}`);
 }
 
+function testTutorialPlaythrough() {
+  const s = createTutorialGame();
+  assert.equal(countTotalCards(s), 50, 'Tutorial must start with exactly 50 cards');
+  assert.equal(getTutorialGuidance(s).step, 1, 'Starts on Step 1 (Draw)');
+
+  // Step 1: Draw
+  performDrawStep(s);
+  assert.equal(getTutorialGuidance(s).step, 2, 'Advances to Step 2 (Play Moon Explorers)');
+
+  // Step 2: Play Moon Explorers
+  const moon1 = s.players[0].hand.find((c) => c.speciesId === 'moon_explorers');
+  assert.ok(moon1);
+  assert.equal(playCard(s, 0, moon1.uid).ok, true);
+  assert.equal(getTutorialGuidance(s).step, 3, 'Advances to Step 3 (Launch Butterfly Shuttle)');
+
+  // Step 3: Play Butterfly Shuttle -> pick Moon Explorers from Deck
+  const shuttle = s.players[0].hand.find((c) => c.type === 'spaceship');
+  assert.ok(shuttle);
+  assert.equal(playCard(s, 0, shuttle.uid).ok, true);
+  assert.equal(s.pendingChoice.type, 'SHUTTLE_PICK_ALIEN');
+  assert.equal(getTutorialGuidance(s).step, 3, 'Shows Step 3b shuttle combo guidance');
+  const deckMoon = s.deck.find((c) => c.speciesId === 'moon_explorers');
+  assert.ok(deckMoon);
+  assert.equal(resolvePendingChoice(s, { cardUid: deckMoon.uid }).ok, true);
+  assert.equal(getTutorialGuidance(s).step, 4, 'Advances to Step 4 (End Turn)');
+
+  // Step 4: End Turn + discard down to 5 (keep Moon Explorers!)
+  requestEndTurn(s, 0);
+  if (s.pendingChoice?.type === 'END_TURN_DISCARD') {
+    const excess = s.players[0].hand.length - 5;
+    const discardables = s.players[0].hand.filter((c) => c.speciesId !== 'moon_explorers').slice(0, excess);
+    assert.equal(resolvePendingChoice(s, { cardUids: discardables.map((c) => c.uid) }).ok, true);
+  }
+  assert.equal(getTutorialGuidance(s).step, 5, 'Advances to Step 5 (Watch Trainer Nova)');
+
+  // Step 5: Trainer Nova takes full turn
+  let guard = 0;
+  while (s.currentPlayerIndex === 1 && s.phase !== 'GAME_OVER' && guard < 30) {
+    guard++;
+    if (s.phase === 'DRAW') performDrawStep(s);
+    else if (s.phase === 'RESOLVING_CHOICE') resolvePendingChoice(s, chooseAiResolution(s));
+    else if (s.phase === 'ACTION') {
+      const act = chooseAiAction(s, 1);
+      if (act.type === 'PLAY') playCard(s, 1, act.cardUid);
+      else requestEndTurn(s, 1);
+    }
+  }
+  assert.equal(countTotalCards(s), 50, '50 cards conserved through tutorial');
+  console.log('✅ Tutorial 7-step mission flow verified cleanly!');
+}
+
 testDeckCompositionAndSetup();
 testSpaceshipThreeTurnLifecycle();
 testChrysalisShamansStacking();
 testCaterpillarQueensLockAndIgnoreEffect();
 testCrystalMothsBothModes();
 testQuantumButterfliesAndHazards();
+testTutorialPlaythrough();
 testMonteCarloSimulations();
-console.log('✅ ALL RULES ENGINE & AI TESTS PASSED!');
+console.log('✅ ALL RULES ENGINE, TUTORIAL & AI TESTS PASSED!');

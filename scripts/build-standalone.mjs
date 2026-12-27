@@ -17,13 +17,18 @@ for (const file of fs.readdirSync(cardsDir).sort()) {
   assetsMap[key] = `data:image/webp;base64,${b64}`;
 }
 
-// 2. Inline CSS + ES modules cleanly into a single zero-dependency standalone HTML file
+// 2. Inline CSS + all ES modules cleanly in dependency order
 const css = fs.readFileSync(path.join(rootDir, 'styles.css'), 'utf8');
-const cardsJs = fs.readFileSync(path.join(rootDir, 'src', 'cards.js'), 'utf8');
-const engineJs = fs.readFileSync(path.join(rootDir, 'src', 'engine.js'), 'utf8');
-const aiJs = fs.readFileSync(path.join(rootDir, 'src', 'ai.js'), 'utf8');
-const soundJs = fs.readFileSync(path.join(rootDir, 'src', 'sound.js'), 'utf8');
-const uiJs = fs.readFileSync(path.join(rootDir, 'src', 'ui.js'), 'utf8');
+const moduleFiles = [
+  'cards.js',
+  'engine.js',
+  'ai.js',
+  'sound.js',
+  'physics.js',
+  'progression.js',
+  'tutorial.js',
+  'ui.js',
+];
 
 function stripModuleSyntax(src) {
   return src
@@ -34,11 +39,7 @@ function stripModuleSyntax(src) {
 const bundledJs = [
   `window.__BSR_ASSETS__ = ${JSON.stringify(assetsMap)};`,
   '(function () {',
-  stripModuleSyntax(cardsJs),
-  stripModuleSyntax(engineJs),
-  stripModuleSyntax(aiJs),
-  stripModuleSyntax(soundJs),
-  stripModuleSyntax(uiJs),
+  ...moduleFiles.map((f) => stripModuleSyntax(fs.readFileSync(path.join(rootDir, 'src', f), 'utf8'))),
   '})();',
 ].join('\n\n');
 

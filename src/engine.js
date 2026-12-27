@@ -670,7 +670,7 @@ export function resolvePendingChoice(state, answer) {
       pushLog(
         state,
         'effect',
-        `${poss(actor)} Guardians returned ${possLower(targetPlayer)} ${returned.name} back to their hand.`,
+        `${poss(actor)} Guardians returned ${possLower(targetPlayer)} ${returned.name} back to ${targetPlayer.isHuman ? 'your' : 'their'} hand.`,
         returned,
         actor.index
       );

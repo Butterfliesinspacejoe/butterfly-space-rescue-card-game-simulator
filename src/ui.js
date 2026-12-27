@@ -1,4 +1,6 @@
 // Butterfly Space Rescue — Interactive Phone & Desktop Tabletop Controller
+// Includes procedural music & SFX, spring-physics card flights, slower readable AI pacing,
+// live AI move callouts, interactive 7-step Tutorial mode, and career progression/badges.
 
 import { HAZARD_INFO, resolveCardImage, SPACESHIP_INFO, SPECIES_INFO } from './cards.js';
 import {
@@ -13,12 +15,28 @@ import {
   resolvePendingChoice,
 } from './engine.js';
 import { chooseAiAction, chooseAiResolution } from './ai.js';
-import { isSoundEnabled, setSoundEnabled, sfx } from './sound.js';
+import {
+  isMusicEnabled,
+  isSoundEnabled,
+  setMusicEnabled,
+  setSoundEnabled,
+  sfx,
+  unlockAudioOnGesture,
+} from './sound.js';
+import {
+  bindHandCardTilt,
+  captureCardPositions,
+  flyCard,
+  launchVictoryConfetti,
+  pulseArrivedCard,
+} from './physics.js';
+import { BADGES, getRankInfo, loadProfile, recordMatchResult } from './progression.js';
+import { createTutorialGame, getTutorialGuidance } from './tutorial.js';
 
 const SPEED_MODES = [
-  { id: 'normal', label: '1×', ms: 820 },
-  { id: 'fast', label: '2×', ms: 360 },
-  { id: 'turbo', label: '3×', ms: 120 },
+  { id: 'relaxed', label: '1×', name: 'Relaxed', ms: 1650 },
+  { id: 'standard', label: '2×', name: 'Standard', ms: 980 },
+  { id: 'brisk', label: '3×', name: 'Brisk', ms: 460 },
 ];
 
 const app = {
@@ -29,12 +47,15 @@ const app = {
     aiDifficulty: 'tactical',
     firstPlayer: 'human',
   },
-  speedIdx: 0,
+  speedIdx: 0, // Default Relaxed (1650ms) so players can clearly follow every AI move
   selectedHandUid: null,
   discardSelectedUids: new Set(),
   aiTimer: null,
+  calloutTimer: null,
+  badgeToastTimer: null,
   runToken: 0,
   victoryShown: false,
+  lastMatchReward: null,
   activeModalChoiceId: null,
 };
 
@@ -59,8 +80,182 @@ function cancelAiLoop() {
   }
 }
 
+function hideAiCallout() {
+  const el = document.getElementById('ai-move-callout');
+  if (el) {
+    el.hidden = true;
+    el.innerHTML = '';
+  }
+  if (app.calloutTimer) {
+    clearTimeout(app.calloutTimer);
+    app.calloutTimer = null;
+  }
+}
+
+function showAiMoveCallout(actor, entry) {
+  if (!actor || actor.isHuman || !entry) return;
+  const el = document.getElementById('ai-move-callout');
+  if (!el) return;
+
+  el.className = `ai-move-callout kind-${entry.kind}`;
+  const artHtml = entry.cardImageKey
+    ? `<img class="ai-move-callout-art" src="${esc(resolveCardImage(entry.cardImageKey))}" alt="${esc(entry.cardName || '')}" />`
+    : `<div class="avatar-badge" style="background:${actor.color};width:38px;height:38px;font-size:13px;">${esc(actor.badge)}</div>`;
+
+  el.innerHTML = `
+    ${artHtml}
+    <div class="ai-move-callout-copy">
+      <span class="ai-move-callout-actor">${esc(actor.name)} · Turn ${entry.turn}</span>
+      <span class="ai-move-callout-text">${esc(entry.text)}</span>
+    </div>
+  `;
+  el.hidden = false;
+
+  if (app.calloutTimer) clearTimeout(app.calloutTimer);
+  const holdMs = Math.max(1350, getSpeed().ms + 450);
+  app.calloutTimer = setTimeout(() => {
+    el.hidden = true;
+  }, holdMs);
+}
+
+function showBadgeToast(badge) {
+  const el = document.getElementById('badge-toast');
+  if (!el || !badge) return;
+  sfx.badgeUnlock();
+  el.innerHTML = `
+    <span class="badge-toast-icon">${esc(badge.icon)}</span>
+    <div class="badge-toast-copy">
+      <strong>Badge Unlocked: ${esc(badge.name)}</strong>
+      <span>${esc(badge.desc)} (+50 XP)</span>
+    </div>
+  `;
+  el.hidden = false;
+  if (app.badgeToastTimer) clearTimeout(app.badgeToastTimer);
+  app.badgeToastTimer = setTimeout(() => {
+    el.hidden = true;
+  }, 4200);
+}
+
+/* =========================================================
+   CARD ZONE DIFFING & SPRING-PHYSICS FLIGHT ORCHESTRATION
+   ========================================================= */
+function snapshotCardZones(state) {
+  const zones = new Map();
+  if (!state) return zones;
+  for (const c of state.deck) zones.set(c.uid, { zone: 'deck', card: c });
+  for (const c of state.discard) zones.set(c.uid, { zone: 'discard', card: c });
+  for (const p of state.players) {
+    for (const c of p.hand) zones.set(c.uid, { zone: `hand:${p.index}`, card: c });
+    for (const c of p.planetAliens) zones.set(c.uid, { zone: `planet:${p.index}`, card: c });
+    for (const s of p.planetSpaceships) zones.set(s.card.uid, { zone: `planet:${p.index}`, card: s.card });
+    for (const c of p.stashedCards) zones.set(c.uid, { zone: `stash:${p.index}`, card: c });
+  }
+  return zones;
+}
+
+function rectForZone(positions, zoneName, cardUid) {
+  if (cardUid && positions.has(`card:${cardUid}`)) {
+    return positions.get(`card:${cardUid}`);
+  }
+  if (zoneName === 'deck') return positions.get('zone:deck');
+  if (zoneName === 'discard') return positions.get('zone:discard');
+  if (zoneName === 'hand:0') return positions.get('zone:my-hand');
+  if (zoneName === 'planet:0' || zoneName === 'stash:0') return positions.get('zone:my-planet');
+  if (zoneName.startsWith('hand:') || zoneName.startsWith('planet:') || zoneName.startsWith('stash:')) {
+    const idx = zoneName.split(':')[1];
+    return positions.get(`zone:opp-${idx}`);
+  }
+  return null;
+}
+
+function animateCardMovements(beforeZones, beforePos, state) {
+  const afterZones = snapshotCardZones(state);
+  const afterPos = captureCardPositions();
+  let flights = 0;
+
+  for (const [uid, afterInfo] of afterZones.entries()) {
+    const beforeInfo = beforeZones.get(uid);
+    if (!beforeInfo || beforeInfo.zone === afterInfo.zone) continue;
+    if (flights >= 6) break;
+
+    const card = afterInfo.card;
+    const fromRect = rectForZone(beforePos, beforeInfo.zone, uid);
+    const toRect = rectForZone(afterPos, afterInfo.zone, uid);
+    if (!fromRect || !toRect) continue;
+
+    // Determine if card should stay face-down (opponent draw or Chrysalis stash)
+    const isAiDraw = beforeInfo.zone === 'deck' && afterInfo.zone.startsWith('hand:') && afterInfo.zone !== 'hand:0';
+    const isStash = afterInfo.zone.startsWith('stash:');
+    const isHumanDraw = beforeInfo.zone === 'deck' && afterInfo.zone === 'hand:0';
+    const isPlanetArrival = afterInfo.zone.startsWith('planet:');
+    const isDiscard = afterInfo.zone === 'discard';
+
+    const glowColor =
+      card.type === 'spaceship'
+        ? 'rgba(251, 191, 36, 0.85)'
+        : card.type === 'hazard'
+        ? 'rgba(251, 113, 133, 0.85)'
+        : card.accent || 'rgba(34, 211, 238, 0.78)';
+
+    flyCard({
+      imageKey: card.imageKey,
+      fromRect,
+      toRect,
+      faceDown: isAiDraw || isStash,
+      flipOnFlight: isHumanDraw,
+      duration: isDiscard ? 460 : 560,
+      arcHeight: isPlanetArrival ? 82 : 58,
+      glowColor,
+    });
+
+    if (isPlanetArrival || isHumanDraw) {
+      pulseArrivedCard(uid, card.type);
+    }
+
+    flights += 1;
+  }
+}
+
+function runWithPhysics(mutateFn) {
+  const beforeZones = snapshotCardZones(app.state);
+  const beforePos = captureCardPositions();
+  const prevTurnOwner = app.state?.currentPlayerIndex;
+  const prevLogLen = app.state?.log.length || 0;
+
+  const result = mutateFn();
+
+  render();
+  animateCardMovements(beforeZones, beforePos, app.state);
+
+  if (app.state && app.state.log.length > prevLogLen) {
+    const latest = app.state.log[app.state.log.length - 1];
+    playSoundForEvent(latest);
+
+    // Show prominent AI Move Callout whenever an AI makes a meaningful move
+    if (latest.actorIndex !== null && latest.actorIndex > 0) {
+      showAiMoveCallout(app.state.players[latest.actorIndex], latest);
+    }
+  }
+
+  // Gentle chime when turn returns to the Human player
+  if (
+    app.state &&
+    app.state.phase === 'DRAW' &&
+    app.state.currentPlayerIndex === 0 &&
+    prevTurnOwner !== 0
+  ) {
+    setTimeout(() => sfx.turnStart(), 220);
+  }
+
+  return result;
+}
+
 function playSoundForEvent(entry) {
   if (!entry) return;
+  if (entry.cardName === 'Alien Abduction') {
+    sfx.abduct();
+    return;
+  }
   switch (entry.kind) {
     case 'draw':
       sfx.draw();
@@ -84,13 +279,18 @@ function playSoundForEvent(entry) {
   }
 }
 
-function startNewGame(config = app.setupConfig) {
+function startNewGame(config = app.setupConfig, tutorial = false) {
+  unlockAudioOnGesture();
   cancelAiLoop();
-  app.setupConfig = { ...app.setupConfig, ...config };
-  app.state = createGame(app.setupConfig);
+  hideAiCallout();
+  if (!tutorial) {
+    app.setupConfig = { ...app.setupConfig, ...config };
+  }
+  app.state = tutorial ? createTutorialGame() : createGame(app.setupConfig);
   app.selectedHandUid = null;
   app.discardSelectedUids.clear();
   app.victoryShown = false;
+  app.lastMatchReward = null;
   app.activeModalChoiceId = null;
 
   closeDialog('setup-dialog');
@@ -113,10 +313,6 @@ function closeDialog(id) {
   if (dlg && dlg.open) {
     dlg.close();
   }
-}
-
-function isHumanControllingChoice(state) {
-  return Boolean(state && state.pendingChoice && state.players[state.pendingChoice.playerIndex]?.isHuman);
 }
 
 function isBoardTargetingChoice(choice) {
@@ -147,7 +343,7 @@ function isModalChoice(choice) {
   );
 }
 
-function isValidBoardTarget(choice, targetPlayerIndex, zone, cardUid) {
+function isValidBoardTarget(choice, targetPlayerIndex, zone) {
   if (!choice || !app.state.players[choice.playerIndex]?.isHuman) return false;
   if (choice.type === 'ASTEROID_TARGET') {
     return targetPlayerIndex !== choice.playerIndex && zone === 'spaceship';
@@ -168,7 +364,6 @@ function scheduleAiIfNeeded() {
   const s = app.state;
   if (!s || s.phase === 'GAME_OVER') return;
 
-  // Check whether an AI needs to resolve a pending choice OR take its turn
   const aiNeedsChoice = s.phase === 'RESOLVING_CHOICE' && s.pendingChoice && !s.players[s.pendingChoice.playerIndex].isHuman;
   const aiTurnActive = (s.phase === 'DRAW' || s.phase === 'ACTION') && !s.players[s.currentPlayerIndex].isHuman;
 
@@ -177,39 +372,37 @@ function scheduleAiIfNeeded() {
   const token = app.runToken;
   if (app.aiTimer) clearTimeout(app.aiTimer);
 
+  // Give slightly extra breathing time when starting a new opponent's turn or after a big play
+  const delayMs = s.phase === 'DRAW' ? Math.round(getSpeed().ms * 0.9) : getSpeed().ms;
+
   app.aiTimer = setTimeout(() => {
     if (token !== app.runToken) return;
     runSingleAiStep();
-  }, getSpeed().ms);
+  }, delayMs);
 }
 
 function runSingleAiStep() {
   const s = app.state;
   if (!s || s.phase === 'GAME_OVER') return;
 
-  const prevLogLen = s.log.length;
-
-  if (s.phase === 'RESOLVING_CHOICE' && s.pendingChoice && !s.players[s.pendingChoice.playerIndex].isHuman) {
-    const ans = chooseAiResolution(s);
-    if (ans) {
-      resolvePendingChoice(s, ans);
+  runWithPhysics(() => {
+    if (s.phase === 'RESOLVING_CHOICE' && s.pendingChoice && !s.players[s.pendingChoice.playerIndex].isHuman) {
+      const ans = chooseAiResolution(s);
+      if (ans) {
+        resolvePendingChoice(s, ans);
+      }
+    } else if (s.phase === 'DRAW' && !s.players[s.currentPlayerIndex].isHuman) {
+      performDrawStep(s);
+    } else if (s.phase === 'ACTION' && !s.players[s.currentPlayerIndex].isHuman) {
+      const act = chooseAiAction(s, s.currentPlayerIndex);
+      if (act.type === 'PLAY') {
+        playCard(s, s.currentPlayerIndex, act.cardUid);
+      } else {
+        requestEndTurn(s, s.currentPlayerIndex);
+      }
     }
-  } else if (s.phase === 'DRAW' && !s.players[s.currentPlayerIndex].isHuman) {
-    performDrawStep(s);
-  } else if (s.phase === 'ACTION' && !s.players[s.currentPlayerIndex].isHuman) {
-    const act = chooseAiAction(s, s.currentPlayerIndex);
-    if (act.type === 'PLAY') {
-      playCard(s, s.currentPlayerIndex, act.cardUid);
-    } else {
-      requestEndTurn(s, s.currentPlayerIndex);
-    }
-  }
+  });
 
-  if (s.log.length > prevLogLen) {
-    playSoundForEvent(s.log[s.log.length - 1]);
-  }
-
-  render();
   scheduleAiIfNeeded();
 }
 
@@ -217,74 +410,62 @@ function runSingleAiStep() {
    HUMAN ACTIONS
    ========================================================= */
 function handleHumanDraw() {
+  unlockAudioOnGesture();
   const s = app.state;
   if (!s || s.phase !== 'DRAW' || !s.players[s.currentPlayerIndex].isHuman) return;
-  const res = performDrawStep(s);
-  if (res.ok) {
-    sfx.draw();
-    app.selectedHandUid = null;
-    render();
-  }
+  hideAiCallout();
+  app.selectedHandUid = null;
+  runWithPhysics(() => performDrawStep(s));
 }
 
 function handleHumanPlayCard(cardUid) {
+  unlockAudioOnGesture();
   const s = app.state;
   if (!s || s.phase !== 'ACTION' || !s.players[s.currentPlayerIndex].isHuman) return;
-  const prevLen = s.log.length;
-  const res = playCard(s, 0, cardUid);
-  if (!res.ok) return;
   app.selectedHandUid = null;
   app.discardSelectedUids.clear();
-  if (s.log.length > prevLen) {
-    playSoundForEvent(s.log[s.log.length - 1]);
-  }
-  render();
+  runWithPhysics(() => playCard(s, 0, cardUid));
   scheduleAiIfNeeded();
 }
 
 function handleHumanEndTurn() {
+  unlockAudioOnGesture();
   const s = app.state;
   if (!s || s.phase !== 'ACTION' || !s.players[s.currentPlayerIndex].isHuman) return;
   app.selectedHandUid = null;
   app.discardSelectedUids.clear();
-  const prevLen = s.log.length;
-  requestEndTurn(s, 0);
-  if (s.log.length > prevLen) {
-    playSoundForEvent(s.log[s.log.length - 1]);
-  }
-  render();
+  runWithPhysics(() => requestEndTurn(s, 0));
   scheduleAiIfNeeded();
 }
 
 function handleBoardTargetClick(targetPlayerIndex, zone, cardUid) {
+  unlockAudioOnGesture();
   const s = app.state;
   const choice = s?.pendingChoice;
-  if (!choice || !isValidBoardTarget(choice, targetPlayerIndex, zone, cardUid)) return;
-  const prevLen = s.log.length;
-  const res = resolvePendingChoice(s, { targetPlayerIndex, zone, cardUid });
-  if (res.ok) {
-    if (s.log.length > prevLen) playSoundForEvent(s.log[s.log.length - 1]);
-    render();
-    scheduleAiIfNeeded();
-  }
+  if (!choice || !isValidBoardTarget(choice, targetPlayerIndex, zone)) return;
+  runWithPhysics(() => resolvePendingChoice(s, { targetPlayerIndex, zone, cardUid }));
+  scheduleAiIfNeeded();
 }
 
 function handleSkipOptionalChoice() {
+  unlockAudioOnGesture();
   const s = app.state;
   const choice = s?.pendingChoice;
   if (!choice || !choice.optional) return;
-  if (choice.type === 'GUARDIAN_RETURN') {
-    resolvePendingChoice(s, { skip: true });
-  } else if (choice.type === 'CRYSTAL_MODE') {
-    resolvePendingChoice(s, { mode: 'skip' });
-  }
   closeDialog('choice-dialog');
   app.activeModalChoiceId = null;
-  render();
+  runWithPhysics(() => {
+    if (choice.type === 'GUARDIAN_RETURN') {
+      resolvePendingChoice(s, { skip: true });
+    } else if (choice.type === 'CRYSTAL_MODE') {
+      resolvePendingChoice(s, { mode: 'skip' });
+    }
+  });
   scheduleAiIfNeeded();
 }
 
 function handleConfirmDiscard() {
+  unlockAudioOnGesture();
   const s = app.state;
   const choice = s?.pendingChoice;
   if (!choice || !isHandDiscardChoice(choice) || !s.players[choice.playerIndex].isHuman) return;
@@ -294,14 +475,10 @@ function handleConfirmDiscard() {
       : Math.min(choice.count, s.players[0].hand.length);
   if (app.discardSelectedUids.size !== required) return;
 
-  const prevLen = s.log.length;
-  const res = resolvePendingChoice(s, { cardUids: [...app.discardSelectedUids] });
-  if (res.ok) {
-    app.discardSelectedUids.clear();
-    if (s.log.length > prevLen) playSoundForEvent(s.log[s.log.length - 1]);
-    render();
-    scheduleAiIfNeeded();
-  }
+  const uids = [...app.discardSelectedUids];
+  app.discardSelectedUids.clear();
+  runWithPhysics(() => resolvePendingChoice(s, { cardUids: uids }));
+  scheduleAiIfNeeded();
 }
 
 /* =========================================================
@@ -326,7 +503,7 @@ function openCardZoom(card, contextNote = '') {
           <strong>Official Card Effect:</strong><br />
           ${esc(card.effectText)}
         </div>
-        ${contextNote ? `<p style="margin-top:12px;color:var(--gold-bright);font-size:13px;font-weight:600;">${esc(contextNote)}</p>` : ''}
+        ${contextNote ? `<p style="margin-top:12px;color:var(--gold-bright);font-size:13px;font-weight:700;">${esc(contextNote)}</p>` : ''}
       </div>
     </div>
   `;
@@ -362,12 +539,12 @@ function openChoiceModalIfNeeded() {
         <button type="button" class="choice-card-btn" data-crystal-mode="mode1" ${choice.canMode1 ? '' : 'disabled'}>
           <strong>Option 1: Hand Disruption</strong>
           <span>Discard 1 card from your hand, then ALL opponents discard 2 cards.</span>
-          ${choice.canMode1 ? '' : '<span style="color:var(--rose);">Requires at least 1 card in your hand.</span>'}
+          ${choice.canMode1 ? '' : '<span style="color:#fda4af;">Requires at least 1 card in your hand.</span>'}
         </button>
         <button type="button" class="choice-card-btn" data-crystal-mode="mode2" ${choice.canMode2 ? '' : 'disabled'}>
           <strong>Option 2: Precision Strike</strong>
           <span>Discard 2 cards from your hand, then Destroy 1 card (Alien or Spaceship) on an opponent's Planet.</span>
-          ${choice.canMode2 ? '' : '<span style="color:var(--rose);">Requires 2 cards in hand & an opponent Planet card.</span>'}
+          ${choice.canMode2 ? '' : '<span style="color:#fda4af;">Requires 2 cards in hand & an opponent Planet card.</span>'}
         </button>
       </div>
     `;
@@ -380,8 +557,7 @@ function openChoiceModalIfNeeded() {
       sfx.select();
       closeDialog('choice-dialog');
       app.activeModalChoiceId = null;
-      resolvePendingChoice(app.state, { mode });
-      render();
+      runWithPhysics(() => resolvePendingChoice(app.state, { mode }));
       scheduleAiIfNeeded();
     };
     bodyEl.onclick = handler;
@@ -398,11 +574,8 @@ function openChoiceModalIfNeeded() {
 
     const myCounts = getSpeciesCounts(s.players[0]);
     const winTarget = s.config.winTarget;
-
-    // Group identical-function cards cleanly so player sees each unique card type/species + count in deck
     const eligible = isShuttle ? s.deck.filter((c) => c.type === 'alien') : [...s.deck];
 
-    // Sort: matching species on player's planet first, then other aliens, then spaceships, then hazards
     const groupMap = new Map();
     for (const c of eligible) {
       const key = c.type === 'alien' ? `alien:${c.speciesId}` : c.type === 'spaceship' ? 'spaceship' : `hazard:${c.hazardId}`;
@@ -433,14 +606,15 @@ function openChoiceModalIfNeeded() {
         ${groups
           .map(({ representative: c, count, onPlanet }) => {
             let hint = `${count} in Deck`;
+            const isTutPick = s.isTutorial && isShuttle && c.speciesId === 'moon_explorers';
             if (c.type === 'alien' && onPlanet > 0) {
-              hint = onPlanet + 1 >= winTarget ? `WINNING SET (${onPlanet}/${winTarget}) · ${count} left` : `On Planet: ${onPlanet}/${winTarget} · ${count} left`;
+              hint = onPlanet + 1 >= winTarget ? `★ WINNING SET (${onPlanet}/${winTarget})` : `On Planet: ${onPlanet}/${winTarget} · ${count} left`;
             }
             return `
-              <button type="button" class="picker-item" data-pick-uid="${esc(c.uid)}" title="${esc(c.effectText)}">
+              <button type="button" class="picker-item ${isTutPick ? 'tutorial-highlight' : ''}" data-pick-uid="${esc(c.uid)}" title="${esc(c.effectText)}">
                 <img src="${esc(resolveCardImage(c.imageKey))}" alt="${esc(c.name)}" />
                 <div class="picker-meta">${esc(c.name)}</div>
-                <div class="picker-hint">${esc(hint)}</div>
+                <div class="picker-hint">${esc(isTutPick ? '★ Tutorial Pick · ' + hint : hint)}</div>
               </button>
             `;
           })
@@ -456,10 +630,7 @@ function openChoiceModalIfNeeded() {
       sfx.select();
       closeDialog('choice-dialog');
       app.activeModalChoiceId = null;
-      const prevLen = app.state.log.length;
-      resolvePendingChoice(app.state, { cardUid: uid });
-      if (app.state.log.length > prevLen) playSoundForEvent(app.state.log[app.state.log.length - 1]);
-      render();
+      runWithPhysics(() => resolvePendingChoice(app.state, { cardUid: uid }));
       scheduleAiIfNeeded();
     };
     footerEl.onclick = null;
@@ -615,20 +786,41 @@ function openVictoryModalIfNeeded() {
   const s = app.state;
   if (!s || s.phase !== 'GAME_OVER' || app.victoryShown) return;
   app.victoryShown = true;
+  hideAiCallout();
 
   const winner = s.players[s.winnerIndex];
   const spInfo = SPECIES_INFO[s.winningSpecies];
   const winningAliens = winner.planetAliens.filter((c) => c.speciesId === s.winningSpecies).slice(0, s.config.winTarget);
   const winningShip = winner.planetSpaceships[0]?.card;
 
+  // Record career progression, rank XP, streak, and badges
+  const reward = recordMatchResult({ won: winner.isHuman, state: s, isTutorial: Boolean(s.isTutorial) });
+  app.lastMatchReward = reward;
+  const rank = getRankInfo(reward.profile.xp);
+
+  if (winner.isHuman) {
+    launchVictoryConfetti();
+  }
+  if (reward.newlyUnlocked.length > 0) {
+    setTimeout(() => showBadgeToast(reward.newlyUnlocked[0]), 650);
+  }
+
   const body = document.getElementById('victory-dialog-body');
-  document.getElementById('victory-dialog-title').textContent = winner.isHuman
-    ? 'Mission Accomplished!'
+  document.getElementById('victory-dialog-title').textContent = s.isTutorial && winner.isHuman
+    ? '🎓 Academy Training Complete!'
+    : winner.isHuman
+    ? '🦋 Mission Accomplished!'
     : `${winner.name} Completed the Rescue`;
 
   body.innerHTML = `
     <div class="victory-banner">
-      <h3>${winner.isHuman ? 'You Rescued the Cosmos!' : `${esc(winner.name)} Won the Mission!`}</h3>
+      <h3>${
+        s.isTutorial && winner.isHuman
+          ? 'You’re Ready to Rescue the Cosmos!'
+          : winner.isHuman
+          ? 'You Rescued the Cosmos!'
+          : `${esc(winner.name)} Won the Mission!`
+      }</h3>
       <p style="margin:0;color:var(--text-secondary);font-size:13px;">
         Assembled <strong>${s.config.winTarget} ${esc(spInfo?.name || '')}</strong> aboard a <strong>Butterfly Shuttle</strong> in ${s.turnNumber} turns.
       </p>
@@ -639,6 +831,36 @@ function openVictoryModalIfNeeded() {
         ${winningShip ? `<img src="${esc(resolveCardImage(winningShip.imageKey))}" alt="${esc(winningShip.name)}" />` : ''}
       </div>
     </div>
+
+    <div class="profile-banner">
+      <div class="profile-rank-group">
+        <span class="profile-rank-icon">${esc(rank.current.icon)}</span>
+        <div>
+          <div class="profile-rank-title">${esc(rank.current.title)} · +${reward.xpGained} XP</div>
+          <div class="profile-xp-bar"><div class="profile-xp-fill" style="width:${rank.progressPct}%"></div></div>
+        </div>
+      </div>
+      <div class="profile-stats-pills">
+        <span class="stat-pill ship-pill">🔥 Streak: ${reward.profile.currentStreak}</span>
+        <span class="stat-pill">🏆 Wins: ${reward.profile.wins}</span>
+      </div>
+    </div>
+
+    ${
+      reward.newlyUnlocked.length > 0
+        ? `
+      <div class="field-group">
+        <span class="field-label">New Badges Unlocked!</span>
+        <div class="badges-row">
+          ${reward.newlyUnlocked
+            .map((b) => `<span class="badge-chip">${esc(b.icon)} ${esc(b.name)}</span>`)
+            .join('')}
+        </div>
+      </div>
+    `
+        : ''
+    }
+
     <div class="stats-row">
       <div class="stat-box"><strong>${s.turnNumber}</strong><span>Total Turns</span></div>
       <div class="stat-box"><strong>${s.stats.aliensPlayed}</strong><span>Aliens Played</span></div>
@@ -647,12 +869,53 @@ function openVictoryModalIfNeeded() {
     </div>
   `;
 
+  const rematchBtn = document.getElementById('btn-victory-rematch');
+  if (rematchBtn) {
+    rematchBtn.textContent = s.isTutorial ? '🚀 Start Real Match' : '🚀 Play Again';
+  }
+
+  renderHeader(s);
   openDialog('victory-dialog');
 }
 
 function renderSetupDialog() {
   const coverEl = document.getElementById('setup-cover-img');
   if (coverEl) coverEl.src = resolveCardImage('cover');
+
+  const profile = loadProfile();
+  const rank = getRankInfo(profile.xp);
+  const banner = document.getElementById('setup-profile-banner');
+  if (banner) {
+    banner.innerHTML = `
+      <div class="profile-rank-group">
+        <span class="profile-rank-icon">${esc(rank.current.icon)}</span>
+        <div>
+          <div class="profile-rank-title">${esc(rank.current.title)} (${profile.xp} XP)</div>
+          <div class="profile-xp-bar"><div class="profile-xp-fill" style="width:${rank.progressPct}%"></div></div>
+        </div>
+      </div>
+      <div class="profile-stats-pills">
+        <span class="stat-pill ship-pill">🏆 ${profile.wins} Win${profile.wins === 1 ? '' : 's'}</span>
+        <span class="stat-pill">🔥 ${profile.currentStreak} Streak</span>
+        ${profile.fastestWinTurns ? `<span class="stat-pill stash-pill">⚡ Best: ${profile.fastestWinTurns}t</span>` : ''}
+      </div>
+    `;
+  }
+
+  const allBadges = Object.values(BADGES);
+  const badgesLabel = document.getElementById('setup-badges-label');
+  if (badgesLabel) {
+    badgesLabel.textContent = `Mission Badges (${profile.badges.length}/${allBadges.length})`;
+  }
+  const badgesRow = document.getElementById('setup-badges-row');
+  if (badgesRow) {
+    badgesRow.innerHTML = allBadges
+      .map((b) => {
+        const earned = profile.badges.includes(b.id);
+        return `<span class="badge-chip ${earned ? '' : 'locked'}" title="${esc(b.desc)}">${esc(b.icon)} ${esc(b.name)}</span>`;
+      })
+      .join('');
+  }
 
   document.querySelectorAll('[data-setup-group]').forEach((group) => {
     const key = group.dataset.setupGroup;
@@ -668,9 +931,9 @@ function renderSetupDialog() {
 /* =========================================================
    MAIN TABLETOP RENDER
    ========================================================= */
-function renderCardElement({ card, sizeClass, extraClasses = '', badgesHtml = '', dataAttrs = '', showZoom = false }) {
+function renderCardElement({ card, sizeClass, extraClasses = '', badgesHtml = '', dataAttrs = '', styleAttr = '', showZoom = false }) {
   return `
-    <div class="game-card ${sizeClass} ${extraClasses}" ${dataAttrs} role="button" tabindex="0" aria-label="${esc(card.name)}">
+    <div class="game-card ${sizeClass} ${extraClasses}" ${dataAttrs} ${styleAttr ? `style="${styleAttr}"` : ''} role="button" tabindex="0" aria-label="${esc(card.name)}">
       <img src="${esc(resolveCardImage(card.imageKey))}" alt="${esc(card.name)}" loading="eager" draggable="false" />
       ${badgesHtml}
       ${
@@ -693,8 +956,8 @@ function renderSpeciesChips(player, winTarget) {
           const info = SPECIES_INFO[spId];
           const complete = count >= winTarget;
           return `
-            <span class="species-chip" style="${complete ? `border-color:${info.accent};background:rgba(52,211,153,0.16);` : ''}">
-              <span class="species-dot" style="background:${info.accent};"></span>
+            <span class="species-chip" style="${complete ? `border-color:${info.accent};background:rgba(52,211,153,0.22);` : ''}">
+              <span class="species-dot" style="background:${info.accent};color:${info.accent};"></span>
               ${esc(info.shortName)} ${count}/${winTarget}
             </span>
           `;
@@ -702,6 +965,43 @@ function renderSpeciesChips(player, winTarget) {
         .join('')}
     </div>
   `;
+}
+
+function renderTutorialCoach(s) {
+  const coachEl = document.getElementById('tutorial-coach');
+  const guidance = getTutorialGuidance(s);
+  if (!guidance) {
+    coachEl.hidden = true;
+    coachEl.innerHTML = '';
+    return null;
+  }
+
+  coachEl.hidden = false;
+  const dotsHtml = Array.from({ length: guidance.totalSteps }, (_, idx) => {
+    const n = idx + 1;
+    const cls = n < guidance.step ? 'done' : n === guidance.step ? 'active' : '';
+    return `<span class="tutorial-dot ${cls}"></span>`;
+  }).join('');
+
+  coachEl.innerHTML = `
+    <div class="tutorial-coach-main">
+      <div class="tutorial-step-row">
+        <span class="tutorial-pill">🎓 Mission Academy · ${guidance.step}/${guidance.totalSteps}</span>
+        <span class="tutorial-dots" aria-hidden="true">${dotsHtml}</span>
+      </div>
+      <div class="tutorial-title">${esc(guidance.title)}</div>
+      <div class="tutorial-body">${esc(guidance.body)}</div>
+    </div>
+    <button type="button" class="btn btn-secondary" id="btn-exit-tutorial" style="min-height:34px;padding:0 12px;font-size:12px;">Exit Tutorial</button>
+  `;
+
+  document.getElementById('btn-exit-tutorial').onclick = () => {
+    sfx.select();
+    renderSetupDialog();
+    openDialog('setup-dialog');
+  };
+
+  return guidance;
 }
 
 function renderOpponents(s) {
@@ -716,11 +1016,10 @@ function renderOpponents(s) {
       const prog = getBestSpeciesProgress(opp);
       const isThreat = prog.count >= winTarget - 1 && (opp.planetSpaceships.length > 0 || prog.count >= winTarget);
 
-      // Check if this opponent has any valid board targets right now
       let hasTargets = false;
       const alienHtml = opp.planetAliens
         .map((c) => {
-          const targetable = isValidBoardTarget(choice, opp.index, 'alien', c.uid);
+          const targetable = isValidBoardTarget(choice, opp.index, 'alien');
           if (targetable) hasTargets = true;
           return renderCardElement({
             card: c,
@@ -733,7 +1032,7 @@ function renderOpponents(s) {
 
       const shipHtml = opp.planetSpaceships
         .map((entry) => {
-          const targetable = isValidBoardTarget(choice, opp.index, 'spaceship', entry.card.uid);
+          const targetable = isValidBoardTarget(choice, opp.index, 'spaceship');
           if (targetable) hasTargets = true;
           const badge = `<span class="card-badge ship-timer ${entry.turnsRemaining === 1 ? 'last-turn' : ''}">${entry.turnsRemaining}t</span>`;
           return renderCardElement({
@@ -749,7 +1048,7 @@ function renderOpponents(s) {
       const hasCardsOnPlanet = opp.planetAliens.length > 0 || opp.planetSpaceships.length > 0;
 
       return `
-        <section class="opponent-tray ${isTurn ? 'active-turn' : ''} ${hasTargets ? 'has-targets' : ''}" aria-label="${esc(opp.name)} Planet">
+        <section class="opponent-tray ${isTurn ? 'active-turn' : ''} ${hasTargets ? 'has-targets' : ''}" data-opponent-idx="${opp.index}" aria-label="${esc(opp.name)} Planet">
           <div class="tray-header">
             <div class="player-identity">
               <div class="avatar-badge" style="background:${opp.color};">${esc(opp.badge)}</div>
@@ -781,16 +1080,16 @@ function renderOpponents(s) {
     .join('');
 }
 
-function renderCenterTable(s) {
+function renderCenterTable(s, guidance) {
   const me = s.players[0];
   const activePlayer = s.players[s.currentPlayerIndex];
   const isMyTurn = activePlayer.isHuman && s.phase !== 'GAME_OVER';
   const canDrawNow = isMyTurn && s.phase === 'DRAW';
   const myWinReady = isMyTurn && s.phase === 'ACTION' && Boolean(checkPlayerWin(me, s.config.winTarget));
 
-  // Draw Pile
   const drawBtn = document.getElementById('draw-pile-btn');
   drawBtn.classList.toggle('can-draw', canDrawNow);
+  drawBtn.classList.toggle('tutorial-highlight', Boolean(canDrawNow && guidance?.highlightSelector === '#footer-draw-btn'));
   drawBtn.classList.toggle('deck-stack', s.deck.length > 1);
   drawBtn.disabled = !canDrawNow;
   drawBtn.innerHTML =
@@ -801,14 +1100,12 @@ function renderCenterTable(s) {
   const drawLabel = document.getElementById('draw-pile-label');
   drawLabel.textContent = canDrawNow && me.stashedCards.length > 0 ? 'Claim Stash' : canDrawNow ? 'Tap to Draw' : 'Draw Pile';
 
-  // Discard Pile
   const discardBtn = document.getElementById('discard-pile-btn');
   const topDiscard = s.discard[s.discard.length - 1];
   discardBtn.innerHTML = topDiscard
     ? `<img src="${esc(resolveCardImage(topDiscard.imageKey))}" alt="Discard Pile top: ${esc(topDiscard.name)}" /><span class="pile-count">${s.discard.length}</span>`
     : `<div class="pile-empty-slot">Discard<br/>Pile</div><span class="pile-count">0</span>`;
 
-  // Phase & turn-limit badges
   const phaseRow = document.getElementById('phase-badge-row');
   let phaseLabel = '';
   let phaseClass = '';
@@ -845,7 +1142,6 @@ function renderCenterTable(s) {
 
   phaseRow.innerHTML = `<span class="phase-pill ${phaseClass}">${esc(phaseLabel)}</span>${limitsHtml}`;
 
-  // Spotlight feed
   const feedEl = document.getElementById('spotlight-feed');
   const ev = s.lastEvent;
   if (ev) {
@@ -855,7 +1151,6 @@ function renderCenterTable(s) {
     feedEl.innerHTML = `${thumb}<div class="spotlight-msg">${esc(ev.text)}</div>`;
   }
 
-  // Targeting Banner
   const banner = document.getElementById('targeting-banner');
   const choice = s.pendingChoice;
   if (choice && s.players[choice.playerIndex]?.isHuman && (isBoardTargetingChoice(choice) || isHandDiscardChoice(choice))) {
@@ -937,12 +1232,11 @@ function renderMyPlanet(s) {
     return;
   }
 
-  // Group aliens by species for crystal-clear reading
   const sortedAliens = [...me.planetAliens].sort((a, b) => a.speciesId.localeCompare(b.speciesId));
 
   const shipsHtml = me.planetSpaceships
     .map((entry) => {
-      const targetable = isValidBoardTarget(choice, 0, 'spaceship', entry.card.uid);
+      const targetable = isValidBoardTarget(choice, 0, 'spaceship');
       const badge = `<span class="card-badge ship-timer ${entry.turnsRemaining === 1 ? 'last-turn' : ''}">${entry.turnsRemaining}t left</span>`;
       return renderCardElement({
         card: entry.card,
@@ -956,7 +1250,7 @@ function renderMyPlanet(s) {
 
   const aliensHtml = sortedAliens
     .map((c) => {
-      const targetable = isValidBoardTarget(choice, 0, 'alien', c.uid);
+      const targetable = isValidBoardTarget(choice, 0, 'alien');
       return renderCardElement({
         card: c,
         sizeClass: 'planet-card',
@@ -980,32 +1274,27 @@ function renderMyPlanet(s) {
   `;
 }
 
-function renderHandDock(s) {
+function renderHandDock(s, guidance) {
   const me = s.players[0];
   const isMyTurn = s.currentPlayerIndex === 0 && s.phase !== 'GAME_OVER';
   const choice = s.pendingChoice;
   const discardingMode = Boolean(choice && s.players[choice.playerIndex]?.isHuman && isHandDiscardChoice(choice));
 
-  // Clear stale selection if card left hand
   if (app.selectedHandUid && !me.hand.some((c) => c.uid === app.selectedHandUid)) {
     app.selectedHandUid = null;
   }
 
-  // Hand count header
   const countEl = document.getElementById('hand-count-label');
   countEl.innerHTML = `Your Hand (${me.hand.length}/5)${
     me.hand.length > 5 ? ` <span class="hand-limit-warn">Discard ${me.hand.length - 5} at End Turn</span>` : ''
   }`;
 
-  // Action bar buttons
   const actionBar = document.getElementById('primary-action-bar');
   const winReady = isMyTurn && s.phase === 'ACTION' && Boolean(checkPlayerWin(me, s.config.winTarget));
 
   if (s.phase === 'GAME_OVER') {
-    actionBar.innerHTML = `
-      <button type="button" class="btn btn-primary" id="footer-play-again-btn">Play Again</button>
-    `;
-    document.getElementById('footer-play-again-btn').onclick = () => startNewGame();
+    actionBar.innerHTML = `<button type="button" class="btn btn-primary" id="footer-play-again-btn">🚀 Play Again</button>`;
+    document.getElementById('footer-play-again-btn').onclick = () => startNewGame(app.setupConfig, false);
   } else if (discardingMode) {
     const required =
       choice.type === 'END_TURN_DISCARD'
@@ -1020,7 +1309,8 @@ function renderHandDock(s) {
     document.getElementById('footer-discard-btn').onclick = handleConfirmDiscard;
   } else if (isMyTurn && s.phase === 'DRAW') {
     const label = me.stashedCards.length > 0 ? `Claim ${me.stashedCards.length} Stashed Card${me.stashedCards.length > 1 ? 's' : ''}` : 'Draw Card';
-    actionBar.innerHTML = `<button type="button" class="btn btn-primary" id="footer-draw-btn">${esc(label)}</button>`;
+    const tutCls = guidance?.highlightSelector === '#footer-draw-btn' ? 'tutorial-highlight' : '';
+    actionBar.innerHTML = `<button type="button" class="btn btn-primary ${tutCls}" id="footer-draw-btn">${esc(label)}</button>`;
     document.getElementById('footer-draw-btn').onclick = handleHumanDraw;
   } else if (isMyTurn && s.phase === 'ACTION') {
     const endLabel = winReady
@@ -1028,21 +1318,22 @@ function renderHandDock(s) {
       : me.hand.length > 5
       ? `End Turn (Discard ${me.hand.length - 5})`
       : 'End Turn';
+    const tutCls = guidance?.highlightSelector === '#footer-end-btn' ? 'tutorial-highlight' : '';
     actionBar.innerHTML = `
-      <button type="button" class="btn ${winReady ? 'btn-success' : 'btn-primary'}" id="footer-end-btn">${esc(endLabel)}</button>
+      <button type="button" class="btn ${winReady ? 'btn-success' : 'btn-primary'} ${tutCls}" id="footer-end-btn">${esc(endLabel)}</button>
     `;
     document.getElementById('footer-end-btn').onclick = handleHumanEndTurn;
   } else if (isMyTurn && s.phase === 'RESOLVING_CHOICE') {
-    actionBar.innerHTML = `<span class="stat-pill turn-pill">Resolve active card effect above</span>`;
+    actionBar.innerHTML = `<span class="stat-pill turn-pill">Resolve active card effect</span>`;
   } else {
-    actionBar.innerHTML = `<span class="stat-pill">Waiting for ${esc(s.players[s.currentPlayerIndex].name)}…</span>`;
+    actionBar.innerHTML = `<span class="stat-pill">Watching ${esc(s.players[s.currentPlayerIndex].name)}…</span>`;
   }
 
-  // Selected card action strip (tactile, zero-misplay mobile & desktop card play bar)
   const selectedBar = document.getElementById('selected-card-bar');
   const selectedCard = !discardingMode && app.selectedHandUid ? me.hand.find((c) => c.uid === app.selectedHandUid) : null;
   if (selectedCard) {
     const check = canPlayCard(s, 0, selectedCard.uid);
+    const tutPlay = guidance?.highlightCardUid === selectedCard.uid && check.playable;
     selectedBar.hidden = false;
     selectedBar.innerHTML = `
       <div class="selected-card-info">
@@ -1052,7 +1343,7 @@ function renderHandDock(s) {
       </div>
       <div class="action-bar">
         <button type="button" class="btn btn-secondary" id="inspect-selected-btn">Inspect</button>
-        <button type="button" class="btn btn-success" id="play-selected-btn" ${check.playable ? '' : 'disabled'}>Play Card</button>
+        <button type="button" class="btn btn-success ${tutPlay ? 'tutorial-highlight' : ''}" id="play-selected-btn" ${check.playable ? '' : 'disabled'}>Play Card</button>
       </div>
     `;
     document.getElementById('inspect-selected-btn').onclick = () => openCardZoom(selectedCard);
@@ -1062,24 +1353,32 @@ function renderHandDock(s) {
     selectedBar.innerHTML = '';
   }
 
-  // Hand cards strip
   const strip = document.getElementById('hand-cards-strip');
   if (me.hand.length === 0) {
     strip.innerHTML = `<span class="planet-empty">Your hand is empty.</span>`;
     return;
   }
 
+  const total = me.hand.length;
+  const mid = (total - 1) / 2;
+
   strip.innerHTML = me.hand
-    .map((c) => {
+    .map((c, idx) => {
       const check = canPlayCard(s, 0, c.uid);
       const isSelected = !discardingMode && app.selectedHandUid === c.uid;
       const isDiscardPicked = discardingMode && app.discardSelectedUids.has(c.uid);
+      const isTutTarget = !discardingMode && guidance?.highlightCardUid === c.uid && !isSelected;
+
+      // Subtle tactile fan curvature on desktop
+      const offset = idx - mid;
+      const fanAngle = total <= 1 ? 0 : Math.max(-6, Math.min(6, offset * 1.9));
+      const fanDrop = Math.min(10, Math.abs(offset) * 2.2);
 
       let extra = '';
       if (discardingMode) {
         extra = isDiscardPicked ? 'discard-selected' : 'playable';
       } else {
-        extra = `${check.playable ? 'playable' : 'unplayable'} ${isSelected ? 'selected' : ''}`;
+        extra = `${check.playable ? 'playable' : 'unplayable'} ${isSelected ? 'selected' : ''} ${isTutTarget ? 'tutorial-highlight' : ''}`;
       }
 
       let badges = '';
@@ -1095,6 +1394,7 @@ function renderHandDock(s) {
         extraClasses: extra,
         badgesHtml: badges,
         dataAttrs: `data-hand-uid="${esc(c.uid)}"`,
+        styleAttr: `--fan-angle:${fanAngle.toFixed(1)}deg;--fan-drop:${fanDrop.toFixed(1)}px;`,
         showZoom: true,
       });
     })
@@ -1102,12 +1402,34 @@ function renderHandDock(s) {
 }
 
 function renderHeader(s) {
-  document.getElementById('header-turn-label').textContent = `Turn ${s.turnNumber}`;
+  document.getElementById('header-turn-label').textContent = s.isTutorial ? `Academy · Turn ${s.turnNumber}` : `Turn ${s.turnNumber}`;
   document.getElementById('header-goal-label').textContent = `Goal: ${s.config.winTarget}× Species + Ship`;
+
+  const profile = loadProfile();
+  const rank = getRankInfo(profile.xp);
+  const rankPill = document.getElementById('header-rank-pill');
+  if (rankPill) {
+    rankPill.textContent = `${rank.current.icon} ${rank.current.title}${profile.currentStreak >= 2 ? ` · 🔥${profile.currentStreak}` : ''}`;
+  }
+
+  const speedBtn = document.getElementById('btn-speed');
   document.getElementById('speed-btn-label').textContent = getSpeed().label;
+  if (speedBtn) speedBtn.title = `AI Speed: ${getSpeed().name} (${getSpeed().label}) — Click to cycle`;
+
+  const musicBtn = document.getElementById('btn-music');
+  const musicEl = document.getElementById('music-btn-icon');
+  const musicOn = isMusicEnabled();
+  musicBtn.classList.toggle('muted', !musicOn);
+  musicEl.innerHTML = musicOn
+    ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#67e8f9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>'
+    : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fb7185" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><line x1="2" y1="2" x2="22" y2="22"/></svg>';
+
+  const soundBtn = document.getElementById('btn-sound');
   const soundEl = document.getElementById('sound-btn-icon');
-  soundEl.innerHTML = isSoundEnabled()
-    ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>'
+  const sfxOn = isSoundEnabled();
+  soundBtn.classList.toggle('muted', !sfxOn);
+  soundEl.innerHTML = sfxOn
+    ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fef08a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>'
     : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fb7185" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
 }
 
@@ -1115,10 +1437,11 @@ function render() {
   const s = app.state;
   if (!s) return;
   renderHeader(s);
+  const guidance = renderTutorialCoach(s);
   renderOpponents(s);
-  renderCenterTable(s);
+  renderCenterTable(s, guidance);
   renderMyPlanet(s);
-  renderHandDock(s);
+  renderHandDock(s, guidance);
   openChoiceModalIfNeeded();
   openVictoryModalIfNeeded();
 }
@@ -1127,20 +1450,27 @@ function render() {
    EVENT WIRING & INITIALIZATION
    ========================================================= */
 function wireEvents() {
+  // Unlock Web Audio + cosmic background music gracefully on first user gesture
+  const firstGestureUnlock = () => {
+    unlockAudioOnGesture();
+    window.removeEventListener('pointerdown', firstGestureUnlock);
+    window.removeEventListener('keydown', firstGestureUnlock);
+  };
+  window.addEventListener('pointerdown', firstGestureUnlock, { passive: true });
+  window.addEventListener('keydown', firstGestureUnlock, { passive: true });
+
   // Light-dismiss backdrop clicks on non-mandatory dialogs
   for (const id of ['zoom-dialog', 'discard-dialog', 'rules-dialog', 'log-dialog', 'victory-dialog', 'setup-dialog']) {
     const dlg = document.getElementById(id);
     if (!dlg) continue;
     dlg.addEventListener('click', (ev) => {
       if (ev.target === dlg) {
-        // Don't dismiss setup if no game started yet
         if (id === 'setup-dialog' && !app.state) return;
         dlg.close();
       }
     });
   }
 
-  // Close buttons inside dialogs
   document.querySelectorAll('[data-close-dialog]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const id = btn.dataset.closeDialog;
@@ -1157,6 +1487,10 @@ function wireEvents() {
   });
   document.getElementById('btn-rules').addEventListener('click', openRulesModal);
   document.getElementById('btn-log').addEventListener('click', openLogModal);
+  document.getElementById('btn-tutorial').addEventListener('click', () => {
+    sfx.playSpaceship();
+    startNewGame(app.setupConfig, true);
+  });
   document.getElementById('btn-new-game').addEventListener('click', () => {
     renderSetupDialog();
     openDialog('setup-dialog');
@@ -1166,13 +1500,18 @@ function wireEvents() {
     sfx.select();
     if (app.state) renderHeader(app.state);
   });
+  document.getElementById('btn-music').addEventListener('click', () => {
+    setMusicEnabled(!isMusicEnabled());
+    sfx.select();
+    if (app.state) renderHeader(app.state);
+  });
   document.getElementById('btn-sound').addEventListener('click', () => {
     setSoundEnabled(!isSoundEnabled());
     if (isSoundEnabled()) sfx.select();
     if (app.state) renderHeader(app.state);
   });
 
-  // Setup segmented controls
+  // Setup controls
   document.querySelectorAll('[data-setup-group]').forEach((group) => {
     group.addEventListener('click', (ev) => {
       const btn = ev.target.closest('.seg-btn');
@@ -1187,21 +1526,28 @@ function wireEvents() {
 
   document.getElementById('btn-launch-game').addEventListener('click', () => {
     sfx.playSpaceship();
-    startNewGame(app.setupConfig);
+    startNewGame(app.setupConfig, false);
+  });
+  document.getElementById('btn-start-tutorial').addEventListener('click', () => {
+    sfx.playSpaceship();
+    startNewGame(app.setupConfig, true);
   });
   document.getElementById('btn-setup-rules').addEventListener('click', openRulesModal);
 
   // Victory buttons
-  document.getElementById('btn-victory-rematch').addEventListener('click', () => startNewGame(app.setupConfig));
+  document.getElementById('btn-victory-rematch').addEventListener('click', () => startNewGame(app.setupConfig, false));
   document.getElementById('btn-victory-setup').addEventListener('click', () => {
     closeDialog('victory-dialog');
     renderSetupDialog();
     openDialog('setup-dialog');
   });
 
-  // Delegated clicks on Hand cards
+  // Hand interactions + 3D tilt physics
   const handStrip = document.getElementById('hand-cards-strip');
+  bindHandCardTilt(handStrip);
+
   handStrip.addEventListener('click', (ev) => {
+    unlockAudioOnGesture();
     const zoomBtn = ev.target.closest('[data-zoom-uid]');
     if (zoomBtn) {
       ev.stopPropagation();
@@ -1215,7 +1561,6 @@ function wireEvents() {
     const uid = cardEl.dataset.handUid;
     const choice = app.state.pendingChoice;
 
-    // Discard selection mode
     if (choice && app.state.players[choice.playerIndex]?.isHuman && isHandDiscardChoice(choice)) {
       const required =
         choice.type === 'END_TURN_DISCARD'
@@ -1234,13 +1579,11 @@ function wireEvents() {
       return;
     }
 
-    // Normal hand selection toggle
     app.selectedHandUid = app.selectedHandUid === uid ? null : uid;
     sfx.select();
     render();
   });
 
-  // Double-click quick play on desktop
   handStrip.addEventListener('dblclick', (ev) => {
     const cardEl = ev.target.closest('[data-hand-uid]');
     if (!cardEl || !app.state) return;
@@ -1250,9 +1593,10 @@ function wireEvents() {
     }
   });
 
-  // Delegated clicks on Tabletop Planet cards (Targeting OR Card Zoom)
+  // Tabletop Planet cards (Targeting OR Card Zoom)
   const arena = document.getElementById('table-arena');
   arena.addEventListener('click', (ev) => {
+    unlockAudioOnGesture();
     const cardEl = ev.target.closest('[data-board-card]');
     if (!cardEl || !app.state) return;
     const pIdx = Number(cardEl.dataset.playerIdx);
@@ -1260,13 +1604,12 @@ function wireEvents() {
     const uid = cardEl.dataset.cardUid;
 
     const choice = app.state.pendingChoice;
-    if (choice && isValidBoardTarget(choice, pIdx, zone, uid)) {
+    if (choice && isValidBoardTarget(choice, pIdx, zone)) {
       sfx.select();
       handleBoardTargetClick(pIdx, zone, uid);
       return;
     }
 
-    // Otherwise open Card Zoom inspector
     const player = app.state.players[pIdx];
     let card = null;
     let note = '';
@@ -1274,19 +1617,18 @@ function wireEvents() {
       const entry = player.planetSpaceships.find((x) => x.card.uid === uid);
       if (entry) {
         card = entry.card;
-        note = `On ${player.name}'s Planet — ${entry.turnsRemaining} turn${entry.turnsRemaining === 1 ? '' : 's'} remaining before discard.`;
+        note = `On ${player.isHuman ? 'your' : `${player.name}'s`} Planet — ${entry.turnsRemaining} turn${entry.turnsRemaining === 1 ? '' : 's'} remaining before discard.`;
       }
     } else {
       card = player.planetAliens.find((x) => x.uid === uid);
       if (card) {
         const count = getSpeciesCounts(player)[card.speciesId] || 1;
-        note = `On ${player.name}'s Planet (${count}/${app.state.config.winTarget} ${card.name}).`;
+        note = `On ${player.isHuman ? 'your' : `${player.name}'s`} Planet (${count}/${app.state.config.winTarget} ${card.name}).`;
       }
     }
     if (card) openCardZoom(card, note);
   });
 
-  // Keyboard support for Space/Enter on focused cards
   document.addEventListener('keydown', (ev) => {
     if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.classList?.contains('game-card')) {
       ev.preventDefault();
@@ -1297,7 +1639,6 @@ function wireEvents() {
 
 function boot() {
   wireEvents();
-  // Initialize a background game so the tabletop looks rich immediately, and show Setup modal
   app.state = createGame(app.setupConfig);
   render();
   renderSetupDialog();

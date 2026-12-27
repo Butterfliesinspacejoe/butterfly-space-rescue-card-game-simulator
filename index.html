@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="description" content="Play Butterfly Space Rescue on phone or computer against automated AI opponents following the official 50-card game rules." />
+  <meta name="description" content="Play Butterfly Space Rescue on phone or computer against automated AI opponents with interactive tutorial, cosmic music, card physics, and official rules." />
   <title>Butterfly Space Rescue — Card Game Simulator</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d1d36'/%3E%3Cpath d='M16 16C12.7 9 5.6 6 3.3 9.6C1.6 12.2 4.4 16.2 9.1 17.5C5.3 19.3 4.8 23.7 8 25.3C10.9 26.8 14.3 23.3 16 18.9C17.7 23.3 21.1 26.8 24 25.3C27.2 23.7 26.7 19.3 22.9 17.5C27.6 16.2 30.4 12.2 28.7 9.6C26.4 6 19.3 9 16 16Z' fill='%2338bdf8' stroke='%23fde08a' stroke-width='1.5'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23163468'/%3E%3Cpath d='M16 16C12.7 9 5.6 6 3.3 9.6C1.6 12.2 4.4 16.2 9.1 17.5C5.3 19.3 4.8 23.7 8 25.3C10.9 26.8 14.3 23.3 16 18.9C17.7 23.3 21.1 26.8 24 25.3C27.2 23.7 26.7 19.3 22.9 17.5C27.6 16.2 30.4 12.2 28.7 9.6C26.4 6 19.3 9 16 16Z' fill='%2322d3ee' stroke='%23fef08a' stroke-width='1.5'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -15,8 +15,8 @@
       <div class="brand-group">
         <div class="brand-mark" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none">
-            <path d="M12 12C9.5 6.8 4.2 4.5 2.5 7.2C1.2 9.2 3.3 12.2 6.8 13.1C4 14.5 3.6 17.8 6 19C8.2 20.1 10.7 17.5 12 14.2C13.3 17.5 15.8 20.1 18 19C20.4 17.8 20 14.5 17.2 13.1C20.7 12.2 22.8 9.2 21.5 7.2C19.8 4.5 14.5 6.8 12 12Z" fill="#38bdf8" fill-opacity="0.9" stroke="#fde08a" stroke-width="1.3"/>
-            <line x1="12" y1="6" x2="12" y2="19" stroke="#fde08a" stroke-width="1.4" stroke-linecap="round"/>
+            <path d="M12 12C9.5 6.8 4.2 4.5 2.5 7.2C1.2 9.2 3.3 12.2 6.8 13.1C4 14.5 3.6 17.8 6 19C8.2 20.1 10.7 17.5 12 14.2C13.3 17.5 15.8 20.1 18 19C20.4 17.8 20 14.5 17.2 13.1C20.7 12.2 22.8 9.2 21.5 7.2C19.8 4.5 14.5 6.8 12 12Z" fill="#ffffff" fill-opacity="0.95" stroke="#fef08a" stroke-width="1.2"/>
+            <line x1="12" y1="6" x2="12" y2="19" stroke="#fef08a" stroke-width="1.4" stroke-linecap="round"/>
           </svg>
         </div>
         <div class="brand-text">
@@ -24,17 +24,25 @@
           <div class="brand-sub">
             <span id="header-turn-label">Turn 1</span>
             <span class="goal-chip" id="header-goal-label">Goal: 3× Species + Ship</span>
+            <span class="rank-header-pill" id="header-rank-pill">🌱 Star Cadet</span>
           </div>
         </div>
       </div>
 
       <div class="header-controls">
-        <button type="button" class="icon-btn" id="btn-speed" title="Toggle AI Speed">
-          <span>⚡</span>
+        <button type="button" class="icon-btn" id="btn-speed" title="Cycle AI Speed (Relaxed / Standard / Brisk)">
+          <span>⏱</span>
           <span id="speed-btn-label">1×</span>
         </button>
+        <button type="button" class="icon-btn" id="btn-music" title="Toggle Cosmic Background Music" aria-label="Toggle Background Music">
+          <span id="music-btn-icon" aria-hidden="true"></span>
+        </button>
         <button type="button" class="icon-btn" id="btn-sound" title="Toggle Sound Effects" aria-label="Toggle Sound Effects">
-          <span id="sound-btn-icon" aria-hidden="true">SFX</span>
+          <span id="sound-btn-icon" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="icon-btn tutorial-btn" id="btn-tutorial" title="Launch Interactive Tutorial Mode">
+          <span>🎓</span>
+          <span class="btn-label">Learn</span>
         </button>
         <button type="button" class="icon-btn" id="btn-log" title="Mission Log">
           <span>📜</span>
@@ -44,15 +52,18 @@
           <span>?</span>
           <span class="btn-label">Rules</span>
         </button>
-        <button type="button" class="icon-btn accent" id="btn-new-game" title="New Mission">
+        <button type="button" class="icon-btn accent" id="btn-new-game" title="New Mission & Career Stats">
           <span>✦</span>
-          <span class="btn-label">New</span>
+          <span class="btn-label">Menu</span>
         </button>
       </div>
     </header>
 
     <!-- Main Tabletop Arena -->
     <main class="table-arena" id="table-arena">
+      <!-- Interactive Tutorial Coach Guide -->
+      <section class="tutorial-coach" id="tutorial-coach" aria-live="polite" hidden></section>
+
       <!-- Live Targeting / Discard Prompt -->
       <div class="targeting-banner" id="targeting-banner" role="alert" aria-live="assertive" hidden></div>
 
@@ -102,22 +113,34 @@
     </footer>
   </div>
 
+  <!-- Live AI Move Callout Overlay -->
+  <div class="ai-move-callout" id="ai-move-callout" role="status" aria-live="polite" hidden></div>
+
+  <!-- Badge Unlock Toast -->
+  <div class="badge-toast" id="badge-toast" role="status" aria-live="polite" hidden></div>
+
   <!-- Setup / New Mission Dialog -->
   <dialog class="game-dialog" id="setup-dialog" aria-labelledby="setup-dialog-title">
     <div class="dialog-inner">
       <div class="dialog-header">
-        <h2 class="dialog-title" id="setup-dialog-title">Butterfly Space Rescue — New Mission</h2>
+        <h2 class="dialog-title" id="setup-dialog-title">Butterfly Space Rescue — Mission Control</h2>
         <button type="button" class="icon-btn" data-close-dialog="setup-dialog" aria-label="Close">✕</button>
       </div>
       <div class="dialog-body">
+        <!-- Explorer Career Rank & Streak -->
+        <div class="profile-banner" id="setup-profile-banner"></div>
+
         <div class="setup-hero">
           <img class="setup-cover" id="setup-cover-img" src="assets/cards/cover.webp" alt="Butterfly Space Rescue Cover Art" />
           <div class="setup-pitch">
             <h3>Save the Cosmos One Card at a Time</h3>
             <p>
-              Collect a matching set of Alien Species on your Planet and secure a Butterfly Shuttle before your automated rivals. Play Hazards to sabotage opponents and claim victory at the end of your turn!
+              Collect a matching set of Alien Species on your Planet and launch a Butterfly Shuttle before your cosmic rivals! New to the game? Try our 2-minute hands-on Tutorial!
             </p>
-            <button type="button" class="btn btn-secondary" id="btn-setup-rules">Read Official Rules &amp; Cards</button>
+            <div class="setup-cta-row">
+              <button type="button" class="btn btn-cyan" id="btn-start-tutorial">🎓 Play Guided Tutorial</button>
+              <button type="button" class="btn btn-secondary" id="btn-setup-rules">📖 Official Rules</button>
+            </div>
           </div>
         </div>
 
@@ -156,6 +179,12 @@
               <button type="button" class="seg-btn" data-val="random">Random</button>
             </div>
           </div>
+        </div>
+
+        <!-- Mission Badges Showcase -->
+        <div class="field-group">
+          <span class="field-label" id="setup-badges-label">Mission Badges</span>
+          <div class="badges-row" id="setup-badges-row"></div>
         </div>
       </div>
       <div class="dialog-footer">
@@ -240,8 +269,8 @@
       </div>
       <div class="dialog-body" id="victory-dialog-body"></div>
       <div class="dialog-footer">
-        <button type="button" class="btn btn-secondary" id="btn-victory-setup">Change Setup</button>
-        <button type="button" class="btn btn-primary" id="btn-victory-rematch">Play Again</button>
+        <button type="button" class="btn btn-secondary" id="btn-victory-setup">Mission Control</button>
+        <button type="button" class="btn btn-primary" id="btn-victory-rematch">🚀 Play Again</button>
       </div>
     </div>
   </dialog>

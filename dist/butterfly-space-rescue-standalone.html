@@ -3,42 +3,45 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="description" content="Play Butterfly Space Rescue on phone or computer against automated AI opponents following the official 50-card game rules." />
+  <meta name="description" content="Play Butterfly Space Rescue on phone or computer against automated AI opponents with interactive tutorial, cosmic music, card physics, and official rules." />
   <title>Butterfly Space Rescue — Card Game Simulator</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d1d36'/%3E%3Cpath d='M16 16C12.7 9 5.6 6 3.3 9.6C1.6 12.2 4.4 16.2 9.1 17.5C5.3 19.3 4.8 23.7 8 25.3C10.9 26.8 14.3 23.3 16 18.9C17.7 23.3 21.1 26.8 24 25.3C27.2 23.7 26.7 19.3 22.9 17.5C27.6 16.2 30.4 12.2 28.7 9.6C26.4 6 19.3 9 16 16Z' fill='%2338bdf8' stroke='%23fde08a' stroke-width='1.5'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23163468'/%3E%3Cpath d='M16 16C12.7 9 5.6 6 3.3 9.6C1.6 12.2 4.4 16.2 9.1 17.5C5.3 19.3 4.8 23.7 8 25.3C10.9 26.8 14.3 23.3 16 18.9C17.7 23.3 21.1 26.8 24 25.3C27.2 23.7 26.7 19.3 22.9 17.5C27.6 16.2 30.4 12.2 28.7 9.6C26.4 6 19.3 9 16 16Z' fill='%2322d3ee' stroke='%23fef08a' stroke-width='1.5'/%3E%3C/svg%3E" />
   <style>
-/* Butterfly Space Rescue — Responsive Phone & Desktop Tabletop Stylesheet */
-/* Cosmic Observatory palette: deep midnight slate, warm gold brass, luminous cyan, rose hazard */
+/* Butterfly Space Rescue — Bright Luminous Nebula Tabletop Stylesheet */
+/* Vibrant twilight sapphire, radiant cyan-teal, solar gold, coral-rose highlights */
 
 :root {
-  --bg-deep: #060b16;
-  --bg-table: #0b1324;
-  --bg-surface: rgba(15, 25, 46, 0.88);
-  --bg-surface-solid: #101b33;
-  --bg-elevated: #172544;
-  --border-subtle: rgba(148, 179, 224, 0.16);
-  --border-strong: rgba(232, 184, 75, 0.42);
+  --bg-deep: #0c1b3a;
+  --bg-table: #132a54;
+  --bg-surface: rgba(22, 44, 86, 0.84);
+  --bg-surface-bright: rgba(30, 58, 110, 0.9);
+  --bg-surface-solid: #152b54;
+  --bg-elevated: #1e3b70;
+  --border-subtle: rgba(165, 216, 255, 0.24);
+  --border-strong: rgba(251, 191, 36, 0.58);
 
-  --text-primary: #f1f5f9;
-  --text-secondary: #a8bbd6;
-  --text-muted: #7b93b5;
+  --text-primary: #f8fafc;
+  --text-secondary: #cde2fa;
+  --text-muted: #93b5dc;
 
-  --gold: #f5b942;
-  --gold-bright: #fde08a;
-  --cyan: #38bdf8;
+  --gold: #fbbf24;
+  --gold-bright: #fef08a;
+  --cyan: #22d3ee;
+  --sky: #38bdf8;
   --teal: #2dd4bf;
   --emerald: #34d399;
-  --rose: #fb7185;
+  --coral: #fb7185;
+  --pink: #f472b6;
   --danger: #f43f5e;
 
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 18px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
   --card-radius: 10px;
   --card-ratio: 340 / 482;
 
-  --shadow-card: 0 8px 22px rgba(2, 6, 16, 0.62), 0 2px 6px rgba(0, 0, 0, 0.45);
-  --shadow-lifted: 0 18px 34px rgba(2, 6, 16, 0.78), 0 0 0 2px var(--gold);
+  --shadow-card: 0 8px 20px rgba(4, 12, 32, 0.5), 0 2px 6px rgba(0, 0, 0, 0.32);
+  --shadow-lifted: 0 18px 34px rgba(4, 12, 32, 0.68), 0 0 0 2.5px var(--gold-bright), 0 0 24px rgba(251, 191, 36, 0.35);
 
   --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-display: ui-rounded, "SF Pro Rounded", "Trebuchet MS", system-ui, sans-serif;
@@ -64,32 +67,34 @@ html, body {
 }
 
 body {
-  background-color: var(--bg-deep);
+  background-color: #0e2147;
   background-image:
-    radial-gradient(ellipse 72% 48% at 15% 0%, rgba(56, 189, 248, 0.13), transparent 62%),
-    radial-gradient(ellipse 60% 44% at 88% 8%, rgba(245, 185, 66, 0.11), transparent 58%),
-    radial-gradient(ellipse 80% 52% at 50% 100%, rgba(20, 83, 120, 0.2), transparent 65%),
-    linear-gradient(180deg, #070d1c 0%, #0a1428 52%, #060b16 100%);
+    radial-gradient(ellipse 68% 48% at 12% 4%, rgba(34, 211, 238, 0.28), transparent 60%),
+    radial-gradient(ellipse 58% 46% at 88% 6%, rgba(251, 191, 36, 0.22), transparent 56%),
+    radial-gradient(ellipse 52% 42% at 76% 62%, rgba(244, 114, 182, 0.16), transparent 60%),
+    radial-gradient(ellipse 84% 55% at 44% 100%, rgba(45, 212, 191, 0.22), transparent 65%),
+    linear-gradient(165deg, #10244e 0%, #173468 48%, #0e2046 100%);
   background-attachment: fixed;
 }
 
-/* Subtle starfield texture via pure CSS radial dots */
+/* Luminous cosmic starlight layer */
 body::before {
   content: "";
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 0;
-  opacity: 0.35;
+  opacity: 0.55;
   background-image:
-    radial-gradient(1px 1px at 12% 18%, #ffffff, transparent),
-    radial-gradient(1.5px 1.5px at 28% 64%, #bae6fd, transparent),
-    radial-gradient(1px 1px at 44% 12%, #fef08a, transparent),
-    radial-gradient(1px 1px at 63% 34%, #ffffff, transparent),
-    radial-gradient(1.5px 1.5px at 79% 21%, #bae6fd, transparent),
-    radial-gradient(1px 1px at 91% 52%, #ffffff, transparent),
-    radial-gradient(1px 1px at 8% 82%, #fef08a, transparent),
-    radial-gradient(1.2px 1.2px at 54% 79%, #ffffff, transparent);
+    radial-gradient(1.5px 1.5px at 9% 16%, #ffffff, transparent),
+    radial-gradient(2px 2px at 26% 62%, #a5f3fc, transparent),
+    radial-gradient(1.5px 1.5px at 42% 11%, #fef08a, transparent),
+    radial-gradient(1.5px 1.5px at 61% 31%, #ffffff, transparent),
+    radial-gradient(2px 2px at 78% 19%, #bae6fd, transparent),
+    radial-gradient(1.5px 1.5px at 92% 48%, #fbcfe8, transparent),
+    radial-gradient(1.5px 1.5px at 7% 80%, #fef08a, transparent),
+    radial-gradient(2px 2px at 53% 77%, #ffffff, transparent),
+    radial-gradient(1.5px 1.5px at 84% 84%, #a5f3fc, transparent);
 }
 
 button {
@@ -102,7 +107,7 @@ button {
 }
 
 button:focus-visible, [tabindex]:focus-visible {
-  outline: 2px solid var(--gold);
+  outline: 2.5px solid var(--gold-bright);
   outline-offset: 2px;
 }
 
@@ -154,11 +159,12 @@ button:disabled {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 10px 14px;
-  background: rgba(8, 14, 28, 0.86);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--border-subtle);
+  gap: 8px;
+  padding: 9px 14px;
+  background: linear-gradient(180deg, rgba(16, 36, 78, 0.92), rgba(13, 28, 62, 0.88));
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(165, 216, 255, 0.25);
+  box-shadow: 0 4px 18px rgba(4, 12, 32, 0.28);
   position: sticky;
   top: 0;
   z-index: 30;
@@ -174,13 +180,13 @@ button:disabled {
 .brand-mark {
   width: 34px;
   height: 34px;
-  border-radius: 9px;
-  background: linear-gradient(135deg, #163254 0%, #0d1d36 100%);
-  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: linear-gradient(135deg, #22d3ee 0%, #2563eb 55%, #f59e0b 100%);
+  border: 1.5px solid rgba(254, 240, 138, 0.72);
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 3px 14px rgba(34, 211, 238, 0.35);
 }
 
 .brand-mark svg {
@@ -195,10 +201,10 @@ button:disabled {
 .brand-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 15px;
-  font-weight: 700;
+  font-size: 15.5px;
+  font-weight: 800;
   letter-spacing: 0.02em;
-  color: var(--text-primary);
+  color: #ffffff;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -207,7 +213,7 @@ button:disabled {
 .brand-sub {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   font-size: 12px;
   color: var(--text-secondary);
 }
@@ -216,19 +222,32 @@ button:disabled {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 1px 7px;
+  padding: 1px 8px;
   border-radius: 999px;
-  background: rgba(245, 185, 66, 0.14);
-  border: 1px solid rgba(245, 185, 66, 0.32);
+  background: rgba(251, 191, 36, 0.2);
+  border: 1px solid rgba(254, 240, 138, 0.48);
   color: var(--gold-bright);
-  font-weight: 600;
+  font-weight: 700;
+  font-size: 11px;
+}
+
+.rank-header-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgba(34, 211, 238, 0.18);
+  border: 1px solid rgba(103, 232, 249, 0.42);
+  color: #cffafe;
+  font-weight: 700;
   font-size: 11px;
 }
 
 .header-controls {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   flex-shrink: 0;
 }
 
@@ -236,32 +255,44 @@ button:disabled {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  min-height: 38px;
-  min-width: 38px;
-  padding: 0 10px;
+  gap: 5px;
+  min-height: 36px;
+  min-width: 36px;
+  padding: 0 9px;
   border-radius: var(--radius-sm);
-  background: rgba(25, 39, 68, 0.72);
-  border: 1px solid var(--border-subtle);
-  color: var(--text-primary);
+  background: rgba(36, 68, 128, 0.72);
+  border: 1px solid rgba(165, 216, 255, 0.28);
+  color: #f8fafc;
   font-size: 12px;
-  font-weight: 600;
-  transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+  font-weight: 700;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
 }
 
 .icon-btn:hover:not(:disabled) {
-  background: rgba(36, 56, 94, 0.92);
-  border-color: rgba(148, 179, 224, 0.35);
+  background: rgba(50, 90, 162, 0.94);
+  border-color: rgba(186, 230, 253, 0.56);
+  box-shadow: 0 2px 10px rgba(34, 211, 238, 0.2);
 }
 
 .icon-btn:active:not(:disabled) {
-  transform: scale(0.97);
+  transform: scale(0.95);
 }
 
 .icon-btn.accent {
-  background: rgba(245, 185, 66, 0.16);
-  border-color: rgba(245, 185, 66, 0.38);
+  background: linear-gradient(180deg, rgba(251, 191, 36, 0.28), rgba(217, 119, 6, 0.26));
+  border-color: rgba(254, 240, 138, 0.55);
   color: var(--gold-bright);
+}
+
+.icon-btn.tutorial-btn {
+  background: linear-gradient(180deg, rgba(34, 211, 238, 0.26), rgba(14, 165, 233, 0.24));
+  border-color: rgba(103, 232, 249, 0.52);
+  color: #e0f2fe;
+}
+
+.icon-btn.muted {
+  opacity: 0.65;
+  border-color: rgba(251, 113, 133, 0.4);
 }
 
 .btn-label {
@@ -281,31 +312,105 @@ button:disabled {
   width: 100%;
 }
 
-/* --- Targeting Banner (appears whenever a choice requires clicking a table card) --- */
+/* --- Interactive Tutorial Coach Strip --- */
+.tutorial-coach {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(105deg, rgba(14, 165, 233, 0.28), rgba(45, 212, 191, 0.22), rgba(251, 191, 36, 0.16));
+  border: 1.5px solid rgba(103, 232, 249, 0.68);
+  box-shadow: 0 8px 24px rgba(6, 20, 48, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.tutorial-coach-main {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1 1 260px;
+}
+
+.tutorial-step-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tutorial-pill {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #22d3ee;
+  color: #062134;
+}
+
+.tutorial-dots {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.tutorial-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.26);
+}
+
+.tutorial-dot.done {
+  background: var(--emerald);
+}
+
+.tutorial-dot.active {
+  background: var(--gold-bright);
+  box-shadow: 0 0 8px var(--gold);
+  transform: scale(1.2);
+}
+
+.tutorial-title {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.tutorial-body {
+  font-size: 12.5px;
+  color: #e0f2fe;
+}
+
+/* --- Targeting Banner --- */
 .targeting-banner {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 8px 12px;
+  padding: 9px 14px;
   border-radius: var(--radius-md);
-  background: linear-gradient(90deg, rgba(245, 185, 66, 0.18), rgba(56, 189, 248, 0.14));
-  border: 1px solid rgba(245, 185, 66, 0.55);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  background: linear-gradient(90deg, rgba(251, 191, 36, 0.26), rgba(34, 211, 238, 0.2));
+  border: 1.5px solid rgba(254, 240, 138, 0.72);
+  box-shadow: 0 8px 24px rgba(4, 12, 32, 0.35);
 }
 
 .targeting-banner.danger-mode {
-  background: linear-gradient(90deg, rgba(244, 63, 94, 0.22), rgba(245, 158, 11, 0.14));
-  border-color: rgba(251, 113, 133, 0.65);
+  background: linear-gradient(90deg, rgba(244, 63, 94, 0.3), rgba(251, 146, 60, 0.2));
+  border-color: rgba(253, 164, 175, 0.8);
 }
 
 .targeting-text {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-weight: 600;
-  color: var(--text-primary);
+  font-weight: 700;
+  color: #ffffff;
   font-size: 13px;
 }
 
@@ -325,26 +430,27 @@ button:disabled {
 }
 
 .opponent-tray {
-  background: var(--bg-surface);
+  background: linear-gradient(180deg, rgba(26, 52, 102, 0.86), rgba(18, 38, 78, 0.84));
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   padding: 8px 10px;
   display: flex;
   flex-direction: column;
   gap: 6px;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  box-shadow: 0 4px 16px rgba(4, 12, 32, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  transition: border-color 0.22s ease, box-shadow 0.22s ease, background 0.22s ease, transform 0.2s ease;
   min-width: 0;
 }
 
 .opponent-tray.active-turn {
   border-color: var(--gold);
-  box-shadow: 0 0 0 1px rgba(245, 185, 66, 0.35), 0 10px 24px rgba(0, 0, 0, 0.45);
-  background: rgba(20, 34, 62, 0.94);
+  box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.42), 0 10px 26px rgba(251, 191, 36, 0.18);
+  background: linear-gradient(180deg, rgba(38, 72, 134, 0.94), rgba(25, 49, 98, 0.92));
 }
 
 .opponent-tray.has-targets {
-  border-color: var(--rose);
-  box-shadow: 0 0 0 1px rgba(251, 113, 133, 0.45);
+  border-color: var(--coral);
+  box-shadow: 0 0 0 2px rgba(251, 113, 133, 0.55);
 }
 
 .tray-header {
@@ -363,20 +469,22 @@ button:disabled {
 }
 
 .avatar-badge {
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   display: grid;
   place-items: center;
   font-size: 10.5px;
   font-weight: 800;
-  color: #060b16;
+  color: #07142b;
   flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35), inset 0 1px 2px rgba(255, 255, 255, 0.55);
 }
 
 .player-name {
   font-weight: 700;
-  font-size: 13px;
+  font-size: 13.5px;
+  color: #ffffff;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -393,37 +501,38 @@ button:disabled {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 2px 7px;
+  padding: 2px 8px;
   border-radius: 999px;
   font-size: 11px;
   font-weight: 700;
-  background: rgba(10, 18, 34, 0.72);
-  border: 1px solid var(--border-subtle);
+  background: rgba(12, 26, 56, 0.72);
+  border: 1px solid rgba(165, 216, 255, 0.25);
   color: var(--text-secondary);
 }
 
 .stat-pill.ship-pill {
   color: var(--gold-bright);
-  border-color: rgba(245, 185, 66, 0.35);
-  background: rgba(245, 185, 66, 0.12);
+  border-color: rgba(251, 191, 36, 0.5);
+  background: rgba(251, 191, 36, 0.18);
 }
 
 .stat-pill.stash-pill {
-  color: #67e8f9;
-  border-color: rgba(34, 211, 238, 0.35);
-  background: rgba(34, 211, 238, 0.12);
+  color: #a5f3fc;
+  border-color: rgba(34, 211, 238, 0.52);
+  background: rgba(34, 211, 238, 0.18);
 }
 
 .stat-pill.turn-pill {
-  color: #07101f;
-  background: var(--gold);
-  border-color: var(--gold);
+  color: #091428;
+  background: linear-gradient(180deg, #fde047, #f59e0b);
+  border-color: #fef08a;
+  box-shadow: 0 2px 10px rgba(251, 191, 36, 0.38);
 }
 
 .stat-pill.threat-pill {
-  color: #fecdd3;
-  background: rgba(244, 63, 94, 0.22);
-  border-color: rgba(251, 113, 133, 0.5);
+  color: #ffe4e6;
+  background: rgba(244, 63, 94, 0.32);
+  border-color: rgba(253, 164, 175, 0.65);
 }
 
 .species-progress-row {
@@ -437,19 +546,20 @@ button:disabled {
   align-items: center;
   gap: 5px;
   padding: 2px 8px;
-  border-radius: 6px;
+  border-radius: 7px;
   font-size: 11px;
   font-weight: 700;
-  background: rgba(9, 16, 30, 0.78);
-  border: 1px solid var(--border-subtle);
-  color: var(--text-primary);
+  background: rgba(11, 24, 52, 0.78);
+  border: 1px solid rgba(165, 216, 255, 0.24);
+  color: #f8fafc;
 }
 
 .species-dot {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   flex-shrink: 0;
+  box-shadow: 0 0 6px currentColor;
 }
 
 .planet-cards-row {
@@ -459,7 +569,7 @@ button:disabled {
   overflow-x: auto;
   padding: 3px 2px 4px;
   scrollbar-width: thin;
-  scrollbar-color: rgba(148, 179, 224, 0.28) transparent;
+  scrollbar-color: rgba(165, 216, 255, 0.32) transparent;
 }
 
 .planet-empty {
@@ -477,12 +587,12 @@ button:disabled {
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
-  padding: 9px 14px;
+  padding: 10px 14px;
   border-radius: var(--radius-lg);
   background:
-    radial-gradient(ellipse 70% 100% at 50% 50%, rgba(25, 48, 86, 0.58), rgba(11, 20, 39, 0.86));
-  border: 1px solid var(--border-subtle);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 8px 28px rgba(0, 0, 0, 0.35);
+    radial-gradient(ellipse 75% 110% at 50% 45%, rgba(36, 82, 152, 0.68), rgba(16, 36, 76, 0.88));
+  border: 1px solid rgba(165, 216, 255, 0.3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 8px 28px rgba(4, 12, 32, 0.34);
   min-width: 0;
   width: 100%;
 }
@@ -500,7 +610,7 @@ button:disabled {
   aspect-ratio: var(--card-ratio);
   border-radius: var(--card-radius);
   overflow: visible;
-  transition: transform 0.16s ease, box-shadow 0.16s ease;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease;
 }
 
 .pile-btn img {
@@ -510,7 +620,7 @@ button:disabled {
   border-radius: var(--card-radius);
   display: block;
   box-shadow: var(--shadow-card);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1.5px solid rgba(255, 255, 255, 0.24);
 }
 
 .pile-btn.deck-stack::before,
@@ -519,8 +629,8 @@ button:disabled {
   position: absolute;
   inset: 0;
   border-radius: var(--card-radius);
-  background: #172544;
-  border: 1px solid rgba(148, 179, 224, 0.25);
+  background: #1d3c74;
+  border: 1px solid rgba(165, 216, 255, 0.35);
   z-index: -1;
 }
 
@@ -530,28 +640,28 @@ button:disabled {
 
 .pile-btn.deck-stack::after {
   transform: translate(6px, 6px);
-  opacity: 0.55;
+  opacity: 0.65;
 }
 
 .pile-btn.can-draw {
-  animation: drawPulse 1.6s ease-in-out infinite;
+  animation: drawPulse 1.45s ease-in-out infinite;
 }
 
 .pile-btn.can-draw:hover {
-  transform: translateY(-4px) scale(1.03);
+  transform: translateY(-5px) scale(1.04);
 }
 
 .pile-empty-slot {
   width: 100%;
   height: 100%;
   border-radius: var(--card-radius);
-  border: 1.5px dashed rgba(148, 179, 224, 0.3);
-  background: rgba(8, 14, 28, 0.5);
+  border: 1.5px dashed rgba(165, 216, 255, 0.42);
+  background: rgba(12, 26, 56, 0.56);
   display: grid;
   place-items: center;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
   text-align: center;
   padding: 6px;
 }
@@ -564,7 +674,7 @@ button:disabled {
   height: 24px;
   padding: 0 6px;
   border-radius: 999px;
-  background: #0d182d;
+  background: #10244e;
   border: 1.5px solid var(--gold);
   color: var(--gold-bright);
   font-family: var(--font-mono);
@@ -572,14 +682,14 @@ button:disabled {
   font-weight: 800;
   display: grid;
   place-items: center;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
 }
 
 .pile-label {
   font-size: 10.5px;
   font-weight: 700;
   color: var(--text-secondary);
-  letter-spacing: 0.03em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
@@ -604,41 +714,41 @@ button:disabled {
 }
 
 .phase-pill {
-  padding: 3px 10px;
+  padding: 3px 11px;
   border-radius: 999px;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: 0.02em;
-  background: rgba(56, 189, 248, 0.16);
-  border: 1px solid rgba(56, 189, 248, 0.38);
-  color: #bae6fd;
+  background: rgba(34, 211, 238, 0.22);
+  border: 1px solid rgba(103, 232, 249, 0.52);
+  color: #e0f2fe;
 }
 
 .phase-pill.your-turn {
-  background: rgba(245, 185, 66, 0.18);
-  border-color: rgba(245, 185, 66, 0.45);
+  background: rgba(251, 191, 36, 0.24);
+  border-color: rgba(254, 240, 138, 0.65);
   color: var(--gold-bright);
 }
 
 .phase-pill.win-ready {
-  background: rgba(52, 211, 153, 0.22);
-  border-color: rgba(52, 211, 153, 0.6);
-  color: #a7f3d0;
-  animation: drawPulse 1.5s ease-in-out infinite;
+  background: rgba(52, 211, 153, 0.28);
+  border-color: rgba(110, 231, 183, 0.8);
+  color: #ecfdf5;
+  animation: drawPulse 1.4s ease-in-out infinite;
 }
 
 .limit-chip {
   font-size: 11px;
-  font-weight: 600;
-  padding: 2px 8px;
+  font-weight: 700;
+  padding: 2px 9px;
   border-radius: 999px;
-  background: rgba(8, 14, 28, 0.65);
-  border: 1px solid var(--border-subtle);
+  background: rgba(12, 26, 56, 0.72);
+  border: 1px solid rgba(165, 216, 255, 0.28);
   color: var(--text-secondary);
 }
 
 .limit-chip.used {
-  opacity: 0.55;
+  opacity: 0.5;
   text-decoration: line-through;
 }
 
@@ -648,26 +758,27 @@ button:disabled {
   justify-content: center;
   gap: 10px;
   max-width: 100%;
-  width: min(560px, 100%);
-  background: rgba(6, 12, 24, 0.55);
-  border: 1px solid var(--border-subtle);
+  width: min(580px, 100%);
+  background: rgba(10, 24, 52, 0.68);
+  border: 1px solid rgba(165, 216, 255, 0.28);
   border-radius: var(--radius-md);
-  padding: 6px 10px;
-  min-height: 40px;
+  padding: 7px 11px;
+  min-height: 42px;
 }
 
 .spotlight-thumb {
-  width: 28px;
-  height: 39px;
-  border-radius: 4px;
+  width: 30px;
+  height: 42px;
+  border-radius: 5px;
   object-fit: cover;
   flex-shrink: 0;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
 }
 
 .spotlight-msg {
   font-size: 12.5px;
-  color: var(--text-primary);
+  color: #f8fafc;
   text-align: left;
   min-width: 0;
   overflow-wrap: anywhere;
@@ -677,8 +788,8 @@ button:disabled {
    YOUR PLANET ZONE
    ========================================================= */
 .my-planet {
-  background: var(--bg-surface);
-  border: 1px solid rgba(56, 189, 248, 0.28);
+  background: linear-gradient(180deg, rgba(24, 54, 108, 0.88), rgba(16, 38, 78, 0.86));
+  border: 1px solid rgba(56, 189, 248, 0.42);
   border-radius: var(--radius-md);
   padding: 8px 12px;
   display: flex;
@@ -686,17 +797,18 @@ button:disabled {
   gap: 6px;
   min-width: 0;
   width: 100%;
+  box-shadow: 0 4px 18px rgba(4, 12, 32, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.14);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .my-planet.active-turn {
-  border-color: rgba(245, 185, 66, 0.5);
-  box-shadow: 0 0 0 1px rgba(245, 185, 66, 0.16);
+  border-color: rgba(251, 191, 36, 0.65);
+  box-shadow: 0 0 0 1.5px rgba(251, 191, 36, 0.24), 0 8px 24px rgba(4, 12, 32, 0.3);
 }
 
 .my-planet.win-ready {
   border-color: var(--emerald);
-  box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.4), 0 8px 26px rgba(16, 185, 129, 0.18);
+  box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.55), 0 10px 30px rgba(16, 185, 129, 0.28);
 }
 
 .planet-zones {
@@ -706,7 +818,7 @@ button:disabled {
   overflow-x: auto;
   padding: 3px 2px 4px;
   scrollbar-width: thin;
-  scrollbar-color: rgba(148, 179, 224, 0.28) transparent;
+  scrollbar-color: rgba(165, 216, 255, 0.32) transparent;
 }
 
 .planet-subzone {
@@ -731,7 +843,7 @@ button:disabled {
 }
 
 /* =========================================================
-   CARD COMPONENT (Planet Cards & Hand Cards)
+   CARD COMPONENT + PHYSICS + 3D TILT + LANDING BOUNCE
    ========================================================= */
 .game-card {
   position: relative;
@@ -739,7 +851,8 @@ button:disabled {
   border-radius: var(--card-radius);
   overflow: visible;
   flex-shrink: 0;
-  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease, opacity 0.16s ease;
+  transform-style: preserve-3d;
+  transition: transform 0.22s cubic-bezier(0.22, 1.35, 0.36, 1), box-shadow 0.2s ease, opacity 0.18s ease;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
@@ -751,7 +864,7 @@ button:disabled {
   border-radius: var(--card-radius);
   display: block;
   box-shadow: var(--shadow-card);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
 }
 
 .game-card.planet-card {
@@ -764,25 +877,26 @@ button:disabled {
 
 .game-card.hand-card {
   width: 102px;
+  transform: perspective(700px) rotateZ(var(--fan-angle, 0deg)) translateY(var(--fan-drop, 0px));
 }
 
 .game-card:hover {
-  transform: translateY(-4px);
-  z-index: 5;
+  transform: perspective(700px) translateY(-7px) scale(1.04) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  z-index: 9;
 }
 
 .game-card.hand-card.playable img {
-  border-color: rgba(245, 185, 66, 0.6);
-  box-shadow: 0 8px 22px rgba(2, 6, 16, 0.65), 0 0 0 1px rgba(245, 185, 66, 0.35);
+  border-color: rgba(254, 240, 138, 0.78);
+  box-shadow: 0 8px 22px rgba(4, 12, 32, 0.55), 0 0 0 1.5px rgba(251, 191, 36, 0.42);
 }
 
 .game-card.hand-card.unplayable {
-  opacity: 0.72;
+  opacity: 0.78;
 }
 
 .game-card.hand-card.selected {
-  transform: translateY(-14px) scale(1.04);
-  z-index: 12;
+  transform: perspective(700px) translateY(-16px) scale(1.06);
+  z-index: 14;
 }
 
 .game-card.hand-card.selected img {
@@ -791,28 +905,53 @@ button:disabled {
 }
 
 .game-card.hand-card.discard-selected {
-  transform: translateY(-10px);
-  z-index: 12;
+  transform: translateY(-11px) scale(1.03);
+  z-index: 14;
 }
 
 .game-card.hand-card.discard-selected img {
-  box-shadow: 0 14px 28px rgba(244, 63, 94, 0.45), 0 0 0 2.5px var(--rose);
-  border-color: var(--rose);
+  box-shadow: 0 14px 28px rgba(244, 63, 94, 0.55), 0 0 0 2.5px var(--coral);
+  border-color: var(--coral);
 }
 
 .game-card.targetable {
-  animation: targetPulse 1.15s ease-in-out infinite;
+  animation: targetPulse 1.1s ease-in-out infinite;
   cursor: crosshair;
-  z-index: 8;
+  z-index: 10;
 }
 
 .game-card.targetable img {
-  border-color: var(--rose);
-  box-shadow: 0 0 0 2.5px var(--rose), 0 0 20px rgba(244, 63, 94, 0.55);
+  border-color: var(--coral);
+  box-shadow: 0 0 0 2.5px var(--coral), 0 0 24px rgba(251, 113, 133, 0.7);
 }
 
 .game-card.targetable:hover {
-  transform: translateY(-6px) scale(1.07);
+  transform: translateY(-6px) scale(1.08);
+}
+
+/* Tutorial pulsing spotlight ring */
+.tutorial-highlight {
+  position: relative;
+  z-index: 15;
+  animation: tutorialRing 1.3s ease-in-out infinite !important;
+}
+
+.game-card.tutorial-highlight img {
+  border-color: #67e8f9 !important;
+  box-shadow: 0 0 0 3px #22d3ee, 0 0 26px rgba(34, 211, 238, 0.75) !important;
+}
+
+/* Spring landing animations */
+.card-just-landed {
+  animation: cardLandSpring 0.52s cubic-bezier(0.22, 1.45, 0.36, 1) both;
+}
+
+.card-just-landed-ship {
+  animation: cardLandShip 0.62s cubic-bezier(0.22, 1.45, 0.36, 1) both;
+}
+
+.card-just-landed-hazard {
+  animation: cardLandHazard 0.52s cubic-bezier(0.22, 1.35, 0.36, 1) both;
 }
 
 .card-badge {
@@ -824,23 +963,23 @@ button:disabled {
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 800;
-  background: #0b1324;
+  background: #10244e;
   color: var(--gold-bright);
   border: 1.5px solid var(--gold);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
   pointer-events: none;
 }
 
 .card-badge.ship-timer {
-  background: #1c1406;
+  background: #332005;
   border-color: var(--gold);
   color: var(--gold-bright);
 }
 
 .card-badge.ship-timer.last-turn {
-  background: #3f0e1c;
-  border-color: var(--rose);
-  color: #fecdd3;
+  background: #591127;
+  border-color: var(--coral);
+  color: #ffe4e6;
 }
 
 .card-badge.discard-tag {
@@ -852,13 +991,14 @@ button:disabled {
 }
 
 .card-badge.playable-dot {
-  width: 10px;
-  height: 10px;
+  width: 11px;
+  height: 11px;
   padding: 0;
   top: 6px;
   right: 6px;
   background: var(--emerald);
-  border: 1.5px solid #06281c;
+  border: 1.5px solid #042f2e;
+  box-shadow: 0 0 8px rgba(52, 211, 153, 0.85);
 }
 
 .card-zoom-btn {
@@ -868,19 +1008,162 @@ button:disabled {
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: rgba(6, 11, 22, 0.82);
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(12, 26, 56, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.32);
   color: #fff;
   font-size: 12px;
   display: grid;
   place-items: center;
-  opacity: 0.85;
+  opacity: 0.9;
 }
 
 .card-zoom-btn:hover {
   opacity: 1;
   background: var(--gold);
-  color: #060b16;
+  color: #081226;
+}
+
+/* =========================================================
+   FLYING CARD PHYSICS LAYER & AI MOVE CALLOUT TOAST
+   ========================================================= */
+.card-flight-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 120;
+  overflow: hidden;
+}
+
+.flying-card {
+  position: fixed;
+  top: 0;
+  left: 0;
+  will-change: transform, opacity;
+  transition: opacity 0.1s ease;
+}
+
+.flying-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+
+.flying-card-face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 10px;
+  backface-visibility: hidden;
+  border: 2px solid var(--flight-glow, rgba(254, 240, 138, 0.88));
+  box-shadow: 0 0 22px var(--flight-glow, rgba(34, 211, 238, 0.45));
+}
+
+.flying-card-face.back {
+  transform: rotateY(180deg);
+}
+
+.confetti-canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 140;
+}
+
+/* Live AI Move Showcase Callout */
+.ai-move-callout {
+  position: fixed;
+  bottom: 166px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 75;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(460px, calc(100vw - 24px));
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(19, 42, 86, 0.96), rgba(14, 30, 64, 0.96));
+  border: 1.5px solid rgba(254, 240, 138, 0.72);
+  box-shadow: 0 18px 40px rgba(4, 12, 32, 0.72), 0 0 26px rgba(34, 211, 238, 0.28);
+  animation: calloutIn 0.28s cubic-bezier(0.22, 1.35, 0.36, 1) both;
+}
+
+.ai-move-callout.kind-hazard {
+  border-color: rgba(251, 113, 133, 0.85);
+  box-shadow: 0 18px 40px rgba(4, 12, 32, 0.72), 0 0 28px rgba(244, 63, 94, 0.36);
+}
+
+.ai-move-callout.kind-spaceship {
+  border-color: rgba(251, 191, 36, 0.92);
+  box-shadow: 0 18px 40px rgba(4, 12, 32, 0.72), 0 0 28px rgba(251, 191, 36, 0.36);
+}
+
+.ai-move-callout-art {
+  width: 52px;
+  aspect-ratio: var(--card-ratio);
+  object-fit: cover;
+  border-radius: 7px;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
+.ai-move-callout-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ai-move-callout-actor {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--gold-bright);
+}
+
+.ai-move-callout-text {
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.35;
+}
+
+/* Badge Unlock Toast */
+.badge-toast {
+  position: fixed;
+  bottom: 92px;
+  right: 16px;
+  z-index: 130;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 15px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #164e63, #1e3a8a);
+  border: 1.5px solid var(--gold-bright);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.6), 0 0 20px rgba(251, 191, 36, 0.35);
+  animation: calloutIn 0.3s cubic-bezier(0.22, 1.35, 0.36, 1) both;
+}
+
+.badge-toast-icon {
+  font-size: 24px;
+}
+
+.badge-toast-copy strong {
+  display: block;
+  font-size: 13px;
+  color: var(--gold-bright);
+}
+
+.badge-toast-copy span {
+  font-size: 12px;
+  color: #e0f2fe;
 }
 
 /* =========================================================
@@ -890,13 +1173,14 @@ button:disabled {
   position: sticky;
   bottom: 0;
   z-index: 25;
-  background: rgba(7, 13, 27, 0.94);
+  background: linear-gradient(180deg, rgba(16, 36, 78, 0.94), rgba(11, 25, 56, 0.97));
   backdrop-filter: blur(14px);
-  border-top: 1px solid var(--border-subtle);
-  padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid rgba(165, 216, 255, 0.28);
+  box-shadow: 0 -6px 24px rgba(4, 12, 32, 0.36);
+  padding: 9px 14px calc(9px + env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
 }
 
 .hand-controls-row {
@@ -911,15 +1195,15 @@ button:disabled {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 700;
   color: var(--text-secondary);
 }
 
 .hand-limit-warn {
-  color: #fecdd3;
-  background: rgba(244, 63, 94, 0.22);
-  border: 1px solid rgba(251, 113, 133, 0.45);
+  color: #ffe4e6;
+  background: rgba(244, 63, 94, 0.32);
+  border: 1px solid rgba(253, 164, 175, 0.65);
   padding: 2px 8px;
   border-radius: 999px;
   font-size: 11px;
@@ -941,46 +1225,57 @@ button:disabled {
   padding: 0 16px;
   border-radius: var(--radius-sm);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: 0.01em;
   transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease;
 }
 
 .btn:active:not(:disabled) {
-  transform: scale(0.97);
+  transform: scale(0.96);
 }
 
 .btn-primary {
-  background: linear-gradient(180deg, #fbbf24 0%, #d99116 100%);
-  color: #09101f;
-  box-shadow: 0 4px 14px rgba(245, 185, 66, 0.32);
+  background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+  color: #081226;
+  box-shadow: 0 4px 16px rgba(251, 191, 36, 0.42);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: linear-gradient(180deg, #fcd34d 0%, #e59e1c 100%);
+  background: linear-gradient(180deg, #fef08a 0%, #fbbf24 100%);
+  box-shadow: 0 6px 20px rgba(251, 191, 36, 0.55);
+}
+
+.btn-cyan {
+  background: linear-gradient(180deg, #67e8f9 0%, #0ea5e9 100%);
+  color: #051b2c;
+  box-shadow: 0 4px 16px rgba(34, 211, 238, 0.38);
+}
+
+.btn-cyan:hover:not(:disabled) {
+  background: linear-gradient(180deg, #a5f3fc 0%, #38bdf8 100%);
 }
 
 .btn-success {
-  background: linear-gradient(180deg, #34d399 0%, #10b981 100%);
-  color: #052016;
-  box-shadow: 0 4px 16px rgba(16, 185, 129, 0.4);
+  background: linear-gradient(180deg, #6ee7b7 0%, #10b981 100%);
+  color: #042419;
+  box-shadow: 0 4px 18px rgba(16, 185, 129, 0.48);
 }
 
 .btn-danger {
   background: linear-gradient(180deg, #fb7185 0%, #e11d48 100%);
   color: #fff;
-  box-shadow: 0 4px 14px rgba(225, 29, 72, 0.35);
+  box-shadow: 0 4px 16px rgba(225, 29, 72, 0.42);
 }
 
 .btn-secondary {
-  background: rgba(28, 43, 74, 0.88);
-  border: 1px solid var(--border-subtle);
-  color: var(--text-primary);
+  background: rgba(36, 66, 122, 0.88);
+  border: 1px solid rgba(165, 216, 255, 0.34);
+  color: #f8fafc;
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background: rgba(40, 61, 102, 0.95);
-  border-color: rgba(148, 179, 224, 0.4);
+  background: rgba(50, 88, 158, 0.96);
+  border-color: rgba(186, 230, 253, 0.62);
 }
 
 .hand-cards-strip {
@@ -989,9 +1284,9 @@ button:disabled {
   justify-content: safe center;
   gap: 10px;
   overflow-x: auto;
-  padding: 16px 6px 4px;
+  padding: 16px 8px 4px;
   scrollbar-width: thin;
-  scrollbar-color: rgba(148, 179, 224, 0.28) transparent;
+  scrollbar-color: rgba(165, 216, 255, 0.32) transparent;
 }
 
 .selected-card-bar {
@@ -1001,8 +1296,9 @@ button:disabled {
   gap: 10px;
   padding: 8px 12px;
   border-radius: var(--radius-sm);
-  background: rgba(20, 34, 62, 0.94);
-  border: 1px solid rgba(245, 185, 66, 0.38);
+  background: linear-gradient(90deg, rgba(30, 62, 118, 0.96), rgba(22, 46, 92, 0.96));
+  border: 1.5px solid rgba(254, 240, 138, 0.56);
+  box-shadow: 0 4px 16px rgba(4, 12, 32, 0.35);
 }
 
 .selected-card-info {
@@ -1010,20 +1306,20 @@ button:disabled {
 }
 
 .selected-card-name {
-  font-weight: 700;
-  font-size: 13px;
+  font-weight: 800;
+  font-size: 13.5px;
   color: var(--gold-bright);
 }
 
 .selected-card-effect {
   font-size: 12px;
-  color: var(--text-secondary);
+  color: #e0f2fe;
 }
 
 .selected-card-reason {
   font-size: 12px;
-  color: var(--rose);
-  font-weight: 600;
+  color: #fda4af;
+  font-weight: 700;
 }
 
 /* =========================================================
@@ -1031,30 +1327,30 @@ button:disabled {
    ========================================================= */
 dialog.game-dialog {
   padding: 0;
-  border: 1px solid var(--border-strong);
+  border: 1.5px solid rgba(254, 240, 138, 0.55);
   border-radius: var(--radius-lg);
-  background: #0d172c;
+  background: linear-gradient(180deg, #163062 0%, #10244a 100%);
   color: var(--text-primary);
-  width: min(640px, calc(100vw - 24px));
-  max-height: min(88dvh, 760px);
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.8);
+  width: min(670px, calc(100vw - 24px));
+  max-height: min(90dvh, 790px);
+  box-shadow: 0 24px 64px rgba(2, 8, 24, 0.78), 0 0 36px rgba(34, 211, 238, 0.16);
   overflow: hidden;
   margin: auto;
 }
 
 dialog.game-dialog.wide {
-  width: min(860px, calc(100vw - 24px));
+  width: min(880px, calc(100vw - 24px));
 }
 
 dialog.game-dialog::backdrop {
-  background: rgba(3, 7, 16, 0.78);
-  backdrop-filter: blur(6px);
+  background: rgba(6, 14, 34, 0.72);
+  backdrop-filter: blur(7px);
 }
 
 .dialog-inner {
   display: flex;
   flex-direction: column;
-  max-height: min(88dvh, 760px);
+  max-height: min(90dvh, 790px);
 }
 
 .dialog-header {
@@ -1062,17 +1358,17 @@ dialog.game-dialog::backdrop {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 14px 18px;
+  padding: 13px 18px;
   border-bottom: 1px solid var(--border-subtle);
-  background: rgba(15, 25, 46, 0.92);
+  background: rgba(24, 52, 104, 0.92);
 }
 
 .dialog-title {
   margin: 0;
   font-family: var(--font-display);
   font-size: 17px;
-  font-weight: 700;
-  color: var(--text-primary);
+  font-weight: 800;
+  color: #ffffff;
 }
 
 .dialog-body {
@@ -1088,16 +1384,66 @@ dialog.game-dialog::backdrop {
   align-items: center;
   justify-content: flex-end;
   gap: 10px;
+  flex-wrap: wrap;
   padding: 12px 18px;
   border-top: 1px solid var(--border-subtle);
-  background: rgba(10, 18, 34, 0.9);
+  background: rgba(14, 32, 68, 0.92);
 }
 
-/* --- Setup Modal --- */
+/* --- Setup Modal + Profile Banner + Quick Presets --- */
+.profile-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(95deg, rgba(34, 211, 238, 0.18), rgba(251, 191, 36, 0.16));
+  border: 1px solid rgba(165, 216, 255, 0.34);
+}
+
+.profile-rank-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.profile-rank-icon {
+  font-size: 26px;
+}
+
+.profile-rank-title {
+  font-weight: 800;
+  font-size: 14px;
+  color: #ffffff;
+}
+
+.profile-xp-bar {
+  width: 140px;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(8, 18, 40, 0.65);
+  overflow: hidden;
+  margin-top: 3px;
+}
+
+.profile-xp-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #22d3ee, #fbbf24);
+  border-radius: 999px;
+}
+
+.profile-stats-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
 .setup-hero {
   display: grid;
-  grid-template-columns: 165px 1fr;
-  gap: 18px;
+  grid-template-columns: 155px 1fr;
+  gap: 16px;
   align-items: center;
 }
 
@@ -1105,9 +1451,9 @@ dialog.game-dialog::backdrop {
   width: 100%;
   aspect-ratio: 420 / 582;
   object-fit: cover;
-  border-radius: 12px;
-  border: 1px solid var(--border-strong);
-  box-shadow: var(--shadow-card);
+  border-radius: 13px;
+  border: 1.5px solid var(--border-strong);
+  box-shadow: 0 12px 28px rgba(4, 12, 32, 0.55);
 }
 
 .setup-pitch h3 {
@@ -1123,10 +1469,16 @@ dialog.game-dialog::backdrop {
   font-size: 13px;
 }
 
+.setup-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .setup-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
+  gap: 11px;
 }
 
 .field-group {
@@ -1136,8 +1488,8 @@ dialog.game-dialog::backdrop {
 }
 
 .field-label {
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 11.5px;
+  font-weight: 800;
   color: var(--text-secondary);
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -1150,13 +1502,13 @@ dialog.game-dialog::backdrop {
   gap: 4px;
   padding: 4px;
   border-radius: var(--radius-sm);
-  background: rgba(6, 11, 22, 0.72);
+  background: rgba(9, 21, 46, 0.72);
   border: 1px solid var(--border-subtle);
 }
 
 .seg-btn {
   min-height: 36px;
-  border-radius: 6px;
+  border-radius: 7px;
   font-size: 12px;
   font-weight: 700;
   color: var(--text-secondary);
@@ -1164,8 +1516,35 @@ dialog.game-dialog::backdrop {
 }
 
 .seg-btn.active {
-  background: var(--gold);
-  color: #081020;
+  background: linear-gradient(180deg, #fde047, #f59e0b);
+  color: #081226;
+}
+
+/* Badges Showcase Grid */
+.badges-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.badge-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: rgba(34, 211, 238, 0.18);
+  border: 1px solid rgba(103, 232, 249, 0.45);
+  color: #ffffff;
+}
+
+.badge-chip.locked {
+  opacity: 0.45;
+  filter: grayscale(0.8);
+  background: rgba(12, 26, 56, 0.6);
+  border-color: rgba(165, 216, 255, 0.2);
 }
 
 /* --- Picker Grid (Deck Search / Discard Viewer) --- */
@@ -1182,16 +1561,16 @@ dialog.game-dialog::backdrop {
   gap: 6px;
   padding: 8px;
   border-radius: var(--radius-md);
-  background: rgba(18, 30, 56, 0.75);
+  background: rgba(24, 52, 102, 0.8);
   border: 1px solid var(--border-subtle);
   text-align: center;
-  transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
 }
 
 .picker-item:hover {
-  transform: translateY(-3px);
+  transform: translateY(-4px) scale(1.02);
   border-color: var(--gold);
-  background: rgba(28, 46, 82, 0.92);
+  background: rgba(36, 72, 136, 0.96);
 }
 
 .picker-item img {
@@ -1203,15 +1582,15 @@ dialog.game-dialog::backdrop {
 }
 
 .picker-meta {
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 700;
-  color: var(--text-primary);
+  color: #ffffff;
 }
 
 .picker-hint {
   font-size: 11px;
-  color: var(--emerald);
-  font-weight: 700;
+  color: #6ee7b7;
+  font-weight: 800;
 }
 
 /* --- Crystal Moths Choice Cards --- */
@@ -1228,15 +1607,15 @@ dialog.game-dialog::backdrop {
   gap: 6px;
   padding: 14px;
   border-radius: var(--radius-md);
-  background: rgba(20, 34, 62, 0.85);
-  border: 1px solid var(--border-strong);
+  background: rgba(28, 58, 114, 0.88);
+  border: 1.5px solid var(--border-strong);
   text-align: left;
   transition: transform 0.14s ease, background 0.14s ease;
 }
 
 .choice-card-btn:hover:not(:disabled) {
-  transform: translateY(-2px);
-  background: rgba(31, 52, 92, 0.95);
+  transform: translateY(-3px);
+  background: rgba(40, 78, 148, 0.98);
 }
 
 .choice-card-btn strong {
@@ -1245,7 +1624,7 @@ dialog.game-dialog::backdrop {
 }
 
 .choice-card-btn span {
-  font-size: 12px;
+  font-size: 12.5px;
   color: var(--text-secondary);
 }
 
@@ -1263,41 +1642,41 @@ dialog.game-dialog::backdrop {
   object-fit: cover;
   border-radius: 12px;
   box-shadow: var(--shadow-card);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
 }
 
 .zoom-details h3 {
   margin: 0 0 6px;
-  font-size: 19px;
+  font-size: 20px;
   color: var(--gold-bright);
 }
 
 .zoom-type-pill {
   display: inline-block;
-  padding: 2px 9px;
+  padding: 3px 10px;
   border-radius: 999px;
   font-size: 11px;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   margin-bottom: 10px;
-  background: rgba(56, 189, 248, 0.18);
-  color: #bae6fd;
+  background: rgba(34, 211, 238, 0.22);
+  color: #cffafe;
 }
 
 .zoom-rule-box {
-  padding: 12px;
+  padding: 12px 14px;
   border-radius: var(--radius-md);
-  background: rgba(7, 13, 27, 0.72);
+  background: rgba(11, 24, 52, 0.78);
   border: 1px solid var(--border-subtle);
   font-size: 14px;
   line-height: 1.55;
-  color: var(--text-primary);
+  color: #ffffff;
 }
 
 /* --- Rules & Mission Log --- */
 .rules-section {
-  background: rgba(8, 15, 30, 0.72);
+  background: rgba(12, 26, 56, 0.74);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   padding: 12px 14px;
@@ -1328,7 +1707,7 @@ dialog.game-dialog::backdrop {
 .card-ref-item {
   padding: 9px 11px;
   border-radius: var(--radius-sm);
-  background: rgba(16, 28, 52, 0.78);
+  background: rgba(24, 50, 98, 0.8);
   border: 1px solid var(--border-subtle);
 }
 
@@ -1336,7 +1715,6 @@ dialog.game-dialog::backdrop {
   display: block;
   font-size: 13px;
   margin-bottom: 3px;
-  color: var(--text-primary);
 }
 
 .card-ref-item p {
@@ -1357,14 +1735,14 @@ dialog.game-dialog::backdrop {
   gap: 10px;
   padding: 8px 10px;
   border-radius: var(--radius-sm);
-  background: rgba(14, 24, 46, 0.72);
-  border-left: 3px solid var(--cyan);
+  background: rgba(20, 42, 86, 0.78);
+  border-left: 3.5px solid var(--cyan);
   font-size: 12.5px;
 }
 
-.log-item.kind-hazard { border-left-color: var(--rose); }
+.log-item.kind-hazard { border-left-color: var(--coral); }
 .log-item.kind-spaceship { border-left-color: var(--gold); }
-.log-item.kind-win { border-left-color: var(--emerald); background: rgba(16, 185, 129, 0.14); }
+.log-item.kind-win { border-left-color: var(--emerald); background: rgba(16, 185, 129, 0.22); }
 .log-item.kind-system { border-left-color: var(--text-muted); }
 
 .log-turn {
@@ -1378,16 +1756,16 @@ dialog.game-dialog::backdrop {
 /* --- Victory Modal --- */
 .victory-banner {
   text-align: center;
-  padding: 12px 10px;
+  padding: 14px 12px;
   border-radius: var(--radius-md);
-  background: radial-gradient(circle at 50% 0%, rgba(245, 185, 66, 0.22), rgba(13, 23, 44, 0.8));
-  border: 1px solid rgba(245, 185, 66, 0.4);
+  background: radial-gradient(circle at 50% 0%, rgba(251, 191, 36, 0.3), rgba(18, 42, 86, 0.86));
+  border: 1.5px solid rgba(254, 240, 138, 0.58);
 }
 
 .victory-banner h3 {
   margin: 0 0 6px;
   font-family: var(--font-display);
-  font-size: 22px;
+  font-size: 23px;
   color: var(--gold-bright);
 }
 
@@ -1400,12 +1778,12 @@ dialog.game-dialog::backdrop {
 }
 
 .victory-cards img {
-  width: 96px;
+  width: 94px;
   aspect-ratio: var(--card-ratio);
   object-fit: cover;
   border-radius: 9px;
   box-shadow: var(--shadow-card);
-  border: 1px solid rgba(245, 185, 66, 0.55);
+  border: 1.5px solid rgba(254, 240, 138, 0.72);
 }
 
 .stats-row {
@@ -1417,7 +1795,7 @@ dialog.game-dialog::backdrop {
 .stat-box {
   padding: 10px;
   border-radius: var(--radius-sm);
-  background: rgba(8, 15, 30, 0.72);
+  background: rgba(12, 26, 56, 0.78);
   border: 1px solid var(--border-subtle);
   text-align: center;
 }
@@ -1435,16 +1813,44 @@ dialog.game-dialog::backdrop {
 }
 
 /* =========================================================
-   ANIMATIONS & REDUCED MOTION
+   KEYFRAME ANIMATIONS & REDUCED MOTION
    ========================================================= */
 @keyframes drawPulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(245, 185, 66, 0.55); }
-  50% { box-shadow: 0 0 0 8px rgba(245, 185, 66, 0); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.65); }
+  50% { box-shadow: 0 0 0 9px rgba(251, 191, 36, 0); }
 }
 
 @keyframes targetPulse {
   0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.045); }
+  50% { transform: scale(1.055); }
+}
+
+@keyframes tutorialRing {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.85); }
+  50% { box-shadow: 0 0 0 10px rgba(34, 211, 238, 0); }
+}
+
+@keyframes cardLandSpring {
+  0% { opacity: 0.25; transform: translateY(-22px) scale(0.82); }
+  62% { opacity: 1; transform: translateY(2px) scale(1.07); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes cardLandShip {
+  0% { opacity: 0.2; transform: translateY(-28px) scale(0.78) rotate(-4deg); filter: brightness(1.45); }
+  60% { opacity: 1; transform: translateY(2px) scale(1.09) rotate(1deg); filter: brightness(1.15); }
+  100% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); filter: brightness(1); }
+}
+
+@keyframes cardLandHazard {
+  0% { opacity: 0.2; transform: scale(1.22) rotate(-5deg); filter: saturate(1.5); }
+  55% { opacity: 1; transform: scale(0.95) rotate(2deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); filter: saturate(1); }
+}
+
+@keyframes calloutIn {
+  0% { opacity: 0; transform: translateX(-50%) translateY(-12px) scale(0.94); }
+  100% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1461,7 +1867,7 @@ dialog.game-dialog::backdrop {
 @media (max-width: 767px) {
   .top-bar {
     padding: 8px 10px;
-    gap: 6px;
+    gap: 5px;
     width: 100%;
   }
 
@@ -1475,11 +1881,12 @@ dialog.game-dialog::backdrop {
   }
 
   .brand-sub {
-    gap: 5px;
+    gap: 4px;
     font-size: 11px;
   }
 
-  .goal-chip {
+  .goal-chip,
+  .rank-header-pill {
     font-size: 10px;
     padding: 1px 6px;
   }
@@ -1489,14 +1896,14 @@ dialog.game-dialog::backdrop {
   }
 
   .header-controls {
-    gap: 4px;
+    gap: 3px;
   }
 
   .icon-btn {
-    min-width: 34px;
-    min-height: 34px;
-    padding: 0 6px;
-    font-size: 11.5px;
+    min-width: 32px;
+    min-height: 32px;
+    padding: 0 5px;
+    font-size: 11px;
   }
 
   .table-arena {
@@ -1548,6 +1955,7 @@ dialog.game-dialog::backdrop {
 
   .game-card.hand-card {
     width: 88px;
+    transform: none;
   }
 
   .hand-dock {
@@ -1574,8 +1982,12 @@ dialog.game-dialog::backdrop {
   }
 
   .setup-cover {
-    max-width: 140px;
+    max-width: 138px;
     margin: 0 auto;
+  }
+
+  .setup-cta-row {
+    justify-content: center;
   }
 
   .setup-grid {
@@ -1590,10 +2002,36 @@ dialog.game-dialog::backdrop {
     max-width: 210px;
     margin: 0 auto;
   }
+
+  .ai-move-callout {
+    bottom: 148px;
+    padding: 8px 10px;
+  }
+
+  .ai-move-callout-art {
+    width: 42px;
+  }
+}
+
+@media (max-width: 520px) {
+  .top-bar {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+
+  .brand-group {
+    width: 100%;
+  }
+
+  .header-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
 }
 
 @media (max-width: 420px) {
-  .brand-sub .goal-chip {
+  .brand-sub .goal-chip,
+  .brand-sub .rank-header-pill {
     display: none;
   }
 
@@ -1632,8 +2070,8 @@ dialog.game-dialog::backdrop {
       <div class="brand-group">
         <div class="brand-mark" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none">
-            <path d="M12 12C9.5 6.8 4.2 4.5 2.5 7.2C1.2 9.2 3.3 12.2 6.8 13.1C4 14.5 3.6 17.8 6 19C8.2 20.1 10.7 17.5 12 14.2C13.3 17.5 15.8 20.1 18 19C20.4 17.8 20 14.5 17.2 13.1C20.7 12.2 22.8 9.2 21.5 7.2C19.8 4.5 14.5 6.8 12 12Z" fill="#38bdf8" fill-opacity="0.9" stroke="#fde08a" stroke-width="1.3"/>
-            <line x1="12" y1="6" x2="12" y2="19" stroke="#fde08a" stroke-width="1.4" stroke-linecap="round"/>
+            <path d="M12 12C9.5 6.8 4.2 4.5 2.5 7.2C1.2 9.2 3.3 12.2 6.8 13.1C4 14.5 3.6 17.8 6 19C8.2 20.1 10.7 17.5 12 14.2C13.3 17.5 15.8 20.1 18 19C20.4 17.8 20 14.5 17.2 13.1C20.7 12.2 22.8 9.2 21.5 7.2C19.8 4.5 14.5 6.8 12 12Z" fill="#ffffff" fill-opacity="0.95" stroke="#fef08a" stroke-width="1.2"/>
+            <line x1="12" y1="6" x2="12" y2="19" stroke="#fef08a" stroke-width="1.4" stroke-linecap="round"/>
           </svg>
         </div>
         <div class="brand-text">
@@ -1641,17 +2079,25 @@ dialog.game-dialog::backdrop {
           <div class="brand-sub">
             <span id="header-turn-label">Turn 1</span>
             <span class="goal-chip" id="header-goal-label">Goal: 3× Species + Ship</span>
+            <span class="rank-header-pill" id="header-rank-pill">🌱 Star Cadet</span>
           </div>
         </div>
       </div>
 
       <div class="header-controls">
-        <button type="button" class="icon-btn" id="btn-speed" title="Toggle AI Speed">
-          <span>⚡</span>
+        <button type="button" class="icon-btn" id="btn-speed" title="Cycle AI Speed (Relaxed / Standard / Brisk)">
+          <span>⏱</span>
           <span id="speed-btn-label">1×</span>
         </button>
+        <button type="button" class="icon-btn" id="btn-music" title="Toggle Cosmic Background Music" aria-label="Toggle Background Music">
+          <span id="music-btn-icon" aria-hidden="true"></span>
+        </button>
         <button type="button" class="icon-btn" id="btn-sound" title="Toggle Sound Effects" aria-label="Toggle Sound Effects">
-          <span id="sound-btn-icon" aria-hidden="true">SFX</span>
+          <span id="sound-btn-icon" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="icon-btn tutorial-btn" id="btn-tutorial" title="Launch Interactive Tutorial Mode">
+          <span>🎓</span>
+          <span class="btn-label">Learn</span>
         </button>
         <button type="button" class="icon-btn" id="btn-log" title="Mission Log">
           <span>📜</span>
@@ -1661,15 +2107,18 @@ dialog.game-dialog::backdrop {
           <span>?</span>
           <span class="btn-label">Rules</span>
         </button>
-        <button type="button" class="icon-btn accent" id="btn-new-game" title="New Mission">
+        <button type="button" class="icon-btn accent" id="btn-new-game" title="New Mission & Career Stats">
           <span>✦</span>
-          <span class="btn-label">New</span>
+          <span class="btn-label">Menu</span>
         </button>
       </div>
     </header>
 
     <!-- Main Tabletop Arena -->
     <main class="table-arena" id="table-arena">
+      <!-- Interactive Tutorial Coach Guide -->
+      <section class="tutorial-coach" id="tutorial-coach" aria-live="polite" hidden></section>
+
       <!-- Live Targeting / Discard Prompt -->
       <div class="targeting-banner" id="targeting-banner" role="alert" aria-live="assertive" hidden></div>
 
@@ -1719,22 +2168,34 @@ dialog.game-dialog::backdrop {
     </footer>
   </div>
 
+  <!-- Live AI Move Callout Overlay -->
+  <div class="ai-move-callout" id="ai-move-callout" role="status" aria-live="polite" hidden></div>
+
+  <!-- Badge Unlock Toast -->
+  <div class="badge-toast" id="badge-toast" role="status" aria-live="polite" hidden></div>
+
   <!-- Setup / New Mission Dialog -->
   <dialog class="game-dialog" id="setup-dialog" aria-labelledby="setup-dialog-title">
     <div class="dialog-inner">
       <div class="dialog-header">
-        <h2 class="dialog-title" id="setup-dialog-title">Butterfly Space Rescue — New Mission</h2>
+        <h2 class="dialog-title" id="setup-dialog-title">Butterfly Space Rescue — Mission Control</h2>
         <button type="button" class="icon-btn" data-close-dialog="setup-dialog" aria-label="Close">✕</button>
       </div>
       <div class="dialog-body">
+        <!-- Explorer Career Rank & Streak -->
+        <div class="profile-banner" id="setup-profile-banner"></div>
+
         <div class="setup-hero">
           <img class="setup-cover" id="setup-cover-img" src="" alt="Butterfly Space Rescue Cover Art" />
           <div class="setup-pitch">
             <h3>Save the Cosmos One Card at a Time</h3>
             <p>
-              Collect a matching set of Alien Species on your Planet and secure a Butterfly Shuttle before your automated rivals. Play Hazards to sabotage opponents and claim victory at the end of your turn!
+              Collect a matching set of Alien Species on your Planet and launch a Butterfly Shuttle before your cosmic rivals! New to the game? Try our 2-minute hands-on Tutorial!
             </p>
-            <button type="button" class="btn btn-secondary" id="btn-setup-rules">Read Official Rules &amp; Cards</button>
+            <div class="setup-cta-row">
+              <button type="button" class="btn btn-cyan" id="btn-start-tutorial">🎓 Play Guided Tutorial</button>
+              <button type="button" class="btn btn-secondary" id="btn-setup-rules">📖 Official Rules</button>
+            </div>
           </div>
         </div>
 
@@ -1773,6 +2234,12 @@ dialog.game-dialog::backdrop {
               <button type="button" class="seg-btn" data-val="random">Random</button>
             </div>
           </div>
+        </div>
+
+        <!-- Mission Badges Showcase -->
+        <div class="field-group">
+          <span class="field-label" id="setup-badges-label">Mission Badges</span>
+          <div class="badges-row" id="setup-badges-row"></div>
         </div>
       </div>
       <div class="dialog-footer">
@@ -1857,8 +2324,8 @@ dialog.game-dialog::backdrop {
       </div>
       <div class="dialog-body" id="victory-dialog-body"></div>
       <div class="dialog-footer">
-        <button type="button" class="btn btn-secondary" id="btn-victory-setup">Change Setup</button>
-        <button type="button" class="btn btn-primary" id="btn-victory-rematch">Play Again</button>
+        <button type="button" class="btn btn-secondary" id="btn-victory-setup">Mission Control</button>
+        <button type="button" class="btn btn-primary" id="btn-victory-rematch">🚀 Play Again</button>
       </div>
     </div>
   </dialog>
@@ -2713,7 +3180,7 @@ function resolvePendingChoice(state, answer) {
       pushLog(
         state,
         'effect',
-        `${poss(actor)} Guardians returned ${possLower(targetPlayer)} ${returned.name} back to their hand.`,
+        `${poss(actor)} Guardians returned ${possLower(targetPlayer)} ${returned.name} back to ${targetPlayer.isHuman ? 'your' : 'their'} hand.`,
         returned,
         actor.index
       );
@@ -3487,29 +3954,197 @@ function chooseAiResolution(state) {
 }
 
 
-// Subtle Web Audio API synthesizer for tactile card feedback (zero external audio files).
+// Butterfly Space Rescue — Procedural Cosmic Background Music & Rich Card SFX
+// 100% Web Audio API (zero external audio files, works offline & in standalone HTML).
 
 let ctx = null;
-let enabled = true;
+let sfxEnabled = true;
+let musicEnabled = true;
+let musicRunning = false;
+let musicTimer = null;
+let musicMasterGain = null;
+let musicStep = 0;
+
+// Restore audio preferences if available
+try {
+  const savedSfx = localStorage.getItem('bsr_sfx_enabled');
+  const savedMusic = localStorage.getItem('bsr_music_enabled');
+  if (savedSfx !== null) sfxEnabled = savedSfx === '1';
+  if (savedMusic !== null) musicEnabled = savedMusic === '1';
+} catch {
+  // Ignore storage errors in sandboxed iframes
+}
 
 function getCtx() {
-  if (!enabled || typeof window === 'undefined') return null;
+  if (typeof window === 'undefined') return null;
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
   if (!AudioCtx) return null;
-  if (!ctx) ctx = new AudioCtx();
+  if (!ctx) {
+    ctx = new AudioCtx();
+    musicMasterGain = ctx.createGain();
+    musicMasterGain.gain.value = musicEnabled ? 0.16 : 0.0001;
+    musicMasterGain.connect(ctx.destination);
+  }
   if (ctx.state === 'suspended') {
     ctx.resume().catch(() => {});
   }
   return ctx;
 }
 function isSoundEnabled() {
-  return enabled;
+  return sfxEnabled;
 }
 function setSoundEnabled(val) {
-  enabled = Boolean(val);
+  sfxEnabled = Boolean(val);
+  try {
+    localStorage.setItem('bsr_sfx_enabled', sfxEnabled ? '1' : '0');
+  } catch {}
+}
+function isMusicEnabled() {
+  return musicEnabled;
+}
+function setMusicEnabled(val) {
+  musicEnabled = Boolean(val);
+  try {
+    localStorage.setItem('bsr_music_enabled', musicEnabled ? '1' : '0');
+  } catch {}
+  const c = getCtx();
+  if (c && musicMasterGain) {
+    const now = c.currentTime;
+    musicMasterGain.gain.cancelScheduledValues(now);
+    musicMasterGain.gain.setTargetAtTime(musicEnabled ? 0.16 : 0.0001, now, 0.15);
+  }
+  if (musicEnabled) {
+    startBackgroundMusic();
+  } else {
+    stopBackgroundMusic();
+  }
 }
 
-function playTone(freq, duration, type = 'sine', gainVal = 0.06, delay = 0, freqEnd = null) {
+// =========================================================
+// COSMIC AMBIENT SYNTH BACKGROUND MUSIC LOOP
+// Uplifting celestial chord progression (Fmaj7 -> G6 -> Em7 -> Am9)
+// =========================================================
+const CHORDS = [
+  // Pad freqs (Hz) + Arpeggio notes (Hz) + Bass root (Hz)
+  { pad: [174.61, 220.0, 261.63, 329.63], arp: [349.23, 440.0, 523.25, 659.25, 523.25, 440.0, 659.25, 783.99], bass: 87.31 },
+  { pad: [196.0, 246.94, 293.66, 329.63], arp: [392.0, 493.88, 587.33, 659.25, 587.33, 493.88, 659.25, 783.99], bass: 98.0 },
+  { pad: [164.81, 196.0, 246.94, 293.66], arp: [329.63, 392.0, 493.88, 587.33, 493.88, 392.0, 659.25, 587.33], bass: 82.41 },
+  { pad: [220.0, 261.63, 329.63, 392.0], arp: [440.0, 523.25, 659.25, 783.99, 659.25, 523.25, 783.99, 987.77], bass: 110.0 },
+];
+
+function scheduleMusicTick() {
+  if (!musicRunning || !musicEnabled) return;
+  const c = getCtx();
+  if (!c || c.state !== 'running' || !musicMasterGain) return;
+
+  const now = c.currentTime;
+  const chordIdx = Math.floor(musicStep / 8) % CHORDS.length;
+  const beatInBar = musicStep % 8;
+  const chord = CHORDS[chordIdx];
+
+  // Warm breathing pad + deep cosmic bass on bar start (beat 0)
+  if (beatInBar === 0) {
+    const padFilter = c.createBiquadFilter();
+    padFilter.type = 'lowpass';
+    padFilter.frequency.setValueAtTime(920, now);
+    padFilter.connect(musicMasterGain);
+
+    for (const freq of chord.pad) {
+      const osc = c.createOscillator();
+      const g = c.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(0.11, now + 0.55);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 3.4);
+      osc.connect(g);
+      g.connect(padFilter);
+      osc.start(now);
+      osc.stop(now + 3.5);
+    }
+
+    // Soft sub-bass pulse
+    const bassOsc = c.createOscillator();
+    const bassGain = c.createGain();
+    bassOsc.type = 'sine';
+    bassOsc.frequency.setValueAtTime(chord.bass, now);
+    bassGain.gain.setValueAtTime(0.0001, now);
+    bassGain.gain.linearRampToValueAtTime(0.24, now + 0.12);
+    bassGain.gain.exponentialRampToValueAtTime(0.0001, now + 3.1);
+    bassOsc.connect(bassGain);
+    bassGain.connect(musicMasterGain);
+    bassOsc.start(now);
+    bassOsc.stop(now + 3.2);
+  }
+
+  // Sparkling butterfly-wing bell arpeggio on every eighth-step
+  const arpFreq = chord.arp[beatInBar % chord.arp.length];
+  const bell = c.createOscillator();
+  const bellGain = c.createGain();
+  bell.type = 'sine';
+  bell.frequency.setValueAtTime(arpFreq, now);
+  const peak = beatInBar % 2 === 0 ? 0.13 : 0.085;
+  bellGain.gain.setValueAtTime(0.0001, now);
+  bellGain.gain.linearRampToValueAtTime(peak, now + 0.02);
+  bellGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.58);
+  bell.connect(bellGain);
+  bellGain.connect(musicMasterGain);
+  bell.start(now);
+  bell.stop(now + 0.62);
+
+  // Subtle starlight shimmer octave ping on beat 4
+  if (beatInBar === 4) {
+    const shimmer = c.createOscillator();
+    const shGain = c.createGain();
+    shimmer.type = 'sine';
+    shimmer.frequency.setValueAtTime(arpFreq * 2, now);
+    shGain.gain.setValueAtTime(0.0001, now);
+    shGain.gain.linearRampToValueAtTime(0.045, now + 0.04);
+    shGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.7);
+    shimmer.connect(shGain);
+    shGain.connect(musicMasterGain);
+    shimmer.start(now);
+    shimmer.stop(now + 0.74);
+  }
+
+  musicStep += 1;
+}
+function startBackgroundMusic() {
+  if (!musicEnabled) return;
+  const c = getCtx();
+  if (!c) return;
+  if (musicMasterGain) {
+    musicMasterGain.gain.setTargetAtTime(0.16, c.currentTime, 0.2);
+  }
+  if (musicRunning) return;
+  musicRunning = true;
+  scheduleMusicTick();
+  musicTimer = setInterval(scheduleMusicTick, 420);
+}
+function stopBackgroundMusic() {
+  musicRunning = false;
+  if (musicTimer) {
+    clearInterval(musicTimer);
+    musicTimer = null;
+  }
+}
+function unlockAudioOnGesture() {
+  const c = getCtx();
+  if (!c) return;
+  if (c.state === 'suspended') {
+    c.resume().then(() => {
+      if (musicEnabled) startBackgroundMusic();
+    }).catch(() => {});
+  } else if (musicEnabled && !musicRunning) {
+    startBackgroundMusic();
+  }
+}
+
+// =========================================================
+// RICH TACTILE SOUND EFFECTS
+// =========================================================
+function playTone(freq, duration, type = 'sine', gainVal = 0.075, delay = 0, freqEnd = null) {
+  if (!sfxEnabled) return;
   const c = getCtx();
   if (!c) return;
   const now = c.currentTime + delay;
@@ -3521,55 +4156,776 @@ function playTone(freq, duration, type = 'sine', gainVal = 0.06, delay = 0, freq
     osc.frequency.exponentialRampToValueAtTime(freqEnd, now + duration);
   }
   gain.gain.setValueAtTime(0.0001, now);
-  gain.gain.linearRampToValueAtTime(gainVal, now + 0.015);
+  gain.gain.linearRampToValueAtTime(gainVal, now + 0.014);
   gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
   osc.connect(gain);
   gain.connect(c.destination);
   osc.start(now);
-  osc.stop(now + duration + 0.02);
+  osc.stop(now + duration + 0.03);
+}
+
+function playNoiseSwoosh(duration = 0.14, freqStart = 900, freqEnd = 2400, gainVal = 0.055) {
+  if (!sfxEnabled) return;
+  const c = getCtx();
+  if (!c) return;
+  const bufferSize = Math.floor(c.sampleRate * duration);
+  const buffer = c.createBuffer(1, bufferSize, c.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < bufferSize; i++) {
+    data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+  }
+  const src = c.createBufferSource();
+  src.buffer = buffer;
+  const filter = c.createBiquadFilter();
+  filter.type = 'bandpass';
+  const now = c.currentTime;
+  filter.frequency.setValueAtTime(freqStart, now);
+  filter.frequency.exponentialRampToValueAtTime(freqEnd, now + duration);
+  filter.Q.value = 1.8;
+
+  const gain = c.createGain();
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.linearRampToValueAtTime(gainVal, now + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+  src.connect(filter);
+  filter.connect(gain);
+  gain.connect(c.destination);
+  src.start(now);
 }
 const sfx = {
   draw() {
-    playTone(320, 0.09, 'triangle', 0.05, 0, 520);
+    playNoiseSwoosh(0.13, 850, 2600, 0.065);
+    playTone(340, 0.09, 'triangle', 0.055, 0.02, 540);
+  },
+  cardFly() {
+    playNoiseSwoosh(0.11, 1100, 2200, 0.045);
   },
   playAlien() {
-    playTone(440, 0.12, 'sine', 0.055, 0, 587);
-    playTone(659, 0.14, 'triangle', 0.04, 0.06, 784);
+    playNoiseSwoosh(0.1, 700, 1800, 0.04);
+    playTone(440, 0.14, 'sine', 0.07, 0, 587.33);
+    playTone(659.25, 0.16, 'triangle', 0.055, 0.06, 880);
+    playTone(880, 0.2, 'sine', 0.04, 0.11, 1046.5);
   },
   playSpaceship() {
-    playTone(260, 0.18, 'triangle', 0.06, 0, 520);
-    playTone(520, 0.22, 'sine', 0.05, 0.09, 880);
+    playNoiseSwoosh(0.24, 320, 1900, 0.075);
+    playTone(220, 0.22, 'sawtooth', 0.04, 0, 520);
+    playTone(523.25, 0.22, 'triangle', 0.065, 0.08, 783.99);
+    playTone(783.99, 0.26, 'sine', 0.055, 0.16, 1046.5);
   },
   playHazard() {
-    playTone(210, 0.22, 'sawtooth', 0.045, 0, 95);
-    playTone(145, 0.26, 'triangle', 0.05, 0.07, 72);
+    playNoiseSwoosh(0.22, 1600, 240, 0.075);
+    playTone(240, 0.22, 'sawtooth', 0.055, 0, 88);
+    playTone(155, 0.28, 'triangle', 0.065, 0.06, 62);
+  },
+  abduct() {
+    playTone(660, 0.18, 'sine', 0.06, 0, 990);
+    playTone(880, 0.22, 'triangle', 0.055, 0.08, 440);
+    playTone(587, 0.18, 'sine', 0.055, 0.16, 880);
   },
   select() {
-    playTone(560, 0.06, 'sine', 0.035, 0, 620);
+    playTone(580, 0.065, 'sine', 0.045, 0, 700);
   },
   discard() {
-    playTone(280, 0.09, 'triangle', 0.04, 0, 180);
+    playNoiseSwoosh(0.11, 1200, 500, 0.045);
+    playTone(300, 0.09, 'triangle', 0.045, 0, 175);
+  },
+  turnStart() {
+    playTone(523.25, 0.11, 'sine', 0.05, 0);
+    playTone(659.25, 0.15, 'triangle', 0.055, 0.08);
+  },
+  badgeUnlock() {
+    const notes = [587.33, 739.99, 880, 1174.66];
+    notes.forEach((n, i) => playTone(n, 0.24, 'triangle', 0.065, i * 0.08));
   },
   win() {
-    const notes = [523.25, 659.25, 783.99, 1046.5];
-    notes.forEach((n, i) => playTone(n, 0.34, 'triangle', 0.065, i * 0.11));
+    const notes = [523.25, 659.25, 783.99, 1046.5, 1318.51];
+    notes.forEach((n, i) => playTone(n, 0.36, 'triangle', 0.075, i * 0.1));
+    playTone(523.25, 0.65, 'sine', 0.06, 0.42);
+    playTone(783.99, 0.65, 'sine', 0.05, 0.42);
   },
   lose() {
     const notes = [392, 349.23, 311.13, 261.63];
-    notes.forEach((n, i) => playTone(n, 0.32, 'sine', 0.055, i * 0.13));
+    notes.forEach((n, i) => playTone(n, 0.34, 'sine', 0.06, i * 0.13));
   },
 };
 
 
+// Butterfly Space Rescue — Spring-Physics Card Flight, Landing Glow & Victory Confetti
+
+const prefersReducedMotion = () =>
+  typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function getFlightLayer() {
+  let layer = document.getElementById('card-flight-layer');
+  if (!layer) {
+    layer = document.createElement('div');
+    layer.id = 'card-flight-layer';
+    layer.className = 'card-flight-layer';
+    layer.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(layer);
+  }
+  return layer;
+}
+
+/**
+ * Capture bounding boxes of key anchors & cards before a DOM re-render so we can animate
+ * smooth spring-physics flights from exact old coordinates to exact new coordinates!
+ */
+function captureCardPositions() {
+  const rects = new Map();
+  const addRect = (key, el) => {
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0) {
+      rects.set(key, { x: r.left, y: r.top, w: r.width, h: r.height, cx: r.left + r.width / 2, cy: r.top + r.height / 2 });
+    }
+  };
+
+  addRect('zone:deck', document.getElementById('draw-pile-btn'));
+  addRect('zone:discard', document.getElementById('discard-pile-btn'));
+  addRect('zone:my-hand', document.getElementById('hand-cards-strip'));
+  addRect('zone:my-planet', document.getElementById('my-planet-zones') || document.getElementById('my-planet'));
+
+  document.querySelectorAll('[data-opponent-idx]').forEach((el) => {
+    addRect(`zone:opp-${el.dataset.opponentIdx}`, el);
+  });
+
+  document.querySelectorAll('[data-hand-uid]').forEach((el) => {
+    addRect(`card:${el.dataset.handUid}`, el);
+  });
+
+  document.querySelectorAll('[data-board-card]').forEach((el) => {
+    addRect(`card:${el.dataset.cardUid}`, el);
+  });
+
+  return rects;
+}
+
+/**
+ * Animate a physical card flying along a parabolic arc with velocity-based banking,
+ * dynamic elevation shadow, optional card-back -> face flip, and spring-bounce settle!
+ */
+function flyCard({
+  imageKey,
+  fromRect,
+  toRect,
+  faceDown = false,
+  flipOnFlight = false,
+  duration = 560,
+  arcHeight = 68,
+  glowColor = null,
+}) {
+  if (prefersReducedMotion() || !fromRect || !toRect) return;
+
+  const layer = getFlightLayer();
+  const el = document.createElement('div');
+  el.className = 'flying-card';
+  if (glowColor) {
+    el.style.setProperty('--flight-glow', glowColor);
+  }
+
+  const startW = Math.max(54, Math.min(110, fromRect.w || 74));
+  const startH = startW * (482 / 340);
+  const endW = Math.max(54, Math.min(110, toRect.w || 74));
+  const endH = endW * (482 / 340);
+
+  const sx = fromRect.cx - startW / 2;
+  const sy = fromRect.cy - startH / 2;
+  const ex = toRect.cx - endW / 2;
+  const ey = toRect.cy - endH / 2;
+
+  const dx = ex - sx;
+  const dy = ey - sy;
+  const tiltDir = Math.max(-18, Math.min(18, dx * 0.045));
+
+  const frontSrc = resolveCardImage(imageKey || 'card-back');
+  const backSrc = resolveCardImage('card-back');
+
+  el.style.width = `${startW}px`;
+  el.style.height = `${startH}px`;
+  el.innerHTML = `
+    <div class="flying-card-inner">
+      <img class="flying-card-face front" src="${faceDown ? backSrc : frontSrc}" alt="" />
+      ${flipOnFlight ? `<img class="flying-card-face back" src="${backSrc}" alt="" />` : ''}
+    </div>
+  `;
+
+  layer.appendChild(el);
+
+  const inner = el.querySelector('.flying-card-inner');
+  const startTime = performance.now();
+
+  // Smooth spring-damped easeOutBack curve for tactile landing overshoot
+  function easeOutQuint(t) {
+    return 1 - Math.pow(1 - t, 4.2);
+  }
+
+  function frame(now) {
+    const rawT = Math.min(1, (now - startTime) / duration);
+    const t = easeOutQuint(rawT);
+
+    // Parabolic vertical lift arc peaks at midpoint
+    const lift = Math.sin(rawT * Math.PI) * arcHeight;
+    const x = sx + dx * t;
+    const y = sy + dy * t - lift;
+
+    // Scale smoothly from source size to destination size, popping slightly in mid-air
+    const baseScale = 1 + ((endW / startW) - 1) * t;
+    const airPop = Math.sin(rawT * Math.PI) * 0.16;
+    const scale = baseScale + airPop;
+
+    // Bank/rotate dynamically with horizontal travel velocity, settling softly to 0
+    const bank = Math.sin(rawT * Math.PI) * tiltDir;
+    const pitch = Math.sin(rawT * Math.PI) * -10;
+
+    el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${scale.toFixed(3)}) rotateZ(${bank.toFixed(1)}deg)`;
+    if (flipOnFlight && inner) {
+      const flipDeg = Math.min(180, rawT * 215);
+      inner.style.transform = `perspective(700px) rotateX(${pitch.toFixed(1)}deg) rotateY(${(180 - flipDeg).toFixed(1)}deg)`;
+    } else if (inner) {
+      inner.style.transform = `perspective(700px) rotateX(${pitch.toFixed(1)}deg)`;
+    }
+
+    // Dynamic ground shadow depth proportional to lift
+    const shadowBlur = 14 + Math.sin(rawT * Math.PI) * 24;
+    const shadowY = 8 + Math.sin(rawT * Math.PI) * 26;
+    el.style.filter = `drop-shadow(0 ${shadowY.toFixed(0)}px ${shadowBlur.toFixed(0)}px rgba(0,0,0,0.65))`;
+
+    if (rawT < 1) {
+      requestAnimationFrame(frame);
+    } else {
+      // Quick landing pulse fade
+      el.style.opacity = '0';
+      setTimeout(() => el.remove(), 110);
+    }
+  }
+
+  requestAnimationFrame(frame);
+}
+
+/**
+ * Trigger a crisp visual arrival spring animation on newly arrived DOM cards.
+ */
+function pulseArrivedCard(cardUid, kind = 'normal') {
+  if (prefersReducedMotion() || !cardUid) return;
+  const el = document.querySelector(`[data-card-uid="${CSS.escape(cardUid)}"], [data-hand-uid="${CSS.escape(cardUid)}"]`);
+  if (!el) return;
+  el.classList.remove('card-just-landed', 'card-just-landed-hazard', 'card-just-landed-ship');
+  void el.offsetWidth;
+  const cls =
+    kind === 'hazard'
+      ? 'card-just-landed-hazard'
+      : kind === 'spaceship'
+      ? 'card-just-landed-ship'
+      : 'card-just-landed';
+  el.classList.add(cls);
+}
+
+/**
+ * Attach smooth 3D pointer-tilt physics to desktop hand cards for premium tactile feel.
+ */
+function bindHandCardTilt(handStripEl) {
+  if (!handStripEl || prefersReducedMotion()) return;
+  handStripEl.addEventListener('pointermove', (ev) => {
+    if (ev.pointerType !== 'mouse') return;
+    const card = ev.target.closest('.hand-card');
+    if (!card) return;
+    const r = card.getBoundingClientRect();
+    const nx = ((ev.clientX - r.left) / r.width - 0.5) * 2; // -1..1
+    const ny = ((ev.clientY - r.top) / r.height - 0.5) * 2;
+    card.style.setProperty('--tilt-x', `${(-ny * 9).toFixed(1)}deg`);
+    card.style.setProperty('--tilt-y', `${(nx * 11).toFixed(1)}deg`);
+    card.style.setProperty('--glare-x', `${((nx + 1) * 50).toFixed(0)}%`);
+    card.style.setProperty('--glare-y', `${((ny + 1) * 50).toFixed(0)}%`);
+  });
+
+  handStripEl.addEventListener('pointerout', (ev) => {
+    const card = ev.target.closest('.hand-card');
+    if (!card) return;
+    card.style.removeProperty('--tilt-x');
+    card.style.removeProperty('--tilt-y');
+  });
+}
+
+/**
+ * Celebratory cosmic butterfly confetti burst for Victory!
+ */
+function launchVictoryConfetti() {
+  if (prefersReducedMotion()) return;
+  const canvas = document.createElement('canvas');
+  canvas.className = 'confetti-canvas';
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  document.body.appendChild(canvas);
+  const ctx = canvas.getContext('2d');
+
+  const colors = ['#fbbf24', '#22d3ee', '#34d399', '#f472b6', '#60a5fa', '#fde047', '#fb7185'];
+  const particles = Array.from({ length: 110 }, () => {
+    const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.4;
+    const speed = 7 + Math.random() * 11;
+    return {
+      x: canvas.width * (0.2 + Math.random() * 0.6),
+      y: canvas.height * 0.55,
+      vx: Math.cos(angle) * speed + (Math.random() - 0.5) * 4,
+      vy: Math.sin(angle) * speed - Math.random() * 4,
+      size: 6 + Math.random() * 7,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      rot: Math.random() * Math.PI * 2,
+      vrot: (Math.random() - 0.5) * 0.24,
+      life: 1,
+    };
+  });
+
+  const start = performance.now();
+  function tick(now) {
+    const elapsed = now - start;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    let alive = 0;
+    for (const p of particles) {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.22; // gentle cosmic gravity
+      p.vx *= 0.992;
+      p.rot += p.vrot;
+      p.life = Math.max(0, 1 - elapsed / 2900);
+      if (p.life > 0.02 && p.y < canvas.height + 30) {
+        alive++;
+        ctx.save();
+        ctx.globalAlpha = p.life;
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        // Draw butterfly-wing diamond / ribbon
+        ctx.beginPath();
+        ctx.moveTo(0, -p.size * 0.6);
+        ctx.lineTo(p.size * 0.7, 0);
+        ctx.lineTo(0, p.size * 0.6);
+        ctx.lineTo(-p.size * 0.7, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+    if (alive > 0 && elapsed < 3000) {
+      requestAnimationFrame(tick);
+    } else {
+      canvas.remove();
+    }
+  }
+  requestAnimationFrame(tick);
+}
+
+
+// Butterfly Space Rescue — Career Progression, Explorer Ranks, Win Streaks & Mission Badges
+
+const STORAGE_KEY = 'bsr_player_profile_v1';
+const RANKS = [
+  { minXp: 0, title: 'Star Cadet', icon: '🌱' },
+  { minXp: 150, title: 'Nebula Scout', icon: '🧭' },
+  { minXp: 400, title: 'Shuttle Pilot', icon: '🚀' },
+  { minXp: 800, title: 'Cosmic Captain', icon: '⭐' },
+  { minXp: 1400, title: 'Galactic Commander', icon: '👑' },
+  { minXp: 2200, title: 'Butterfly Legend', icon: '🦋' },
+];
+const BADGES = {
+  academy_grad: {
+    id: 'academy_grad',
+    icon: '🎓',
+    name: 'Academy Graduate',
+    desc: 'Complete the Guided Tutorial mission.',
+  },
+  first_rescue: {
+    id: 'first_rescue',
+    icon: '🦋',
+    name: 'First Rescue',
+    desc: 'Win your first Butterfly Space Rescue match.',
+  },
+  speed_runner: {
+    id: 'speed_runner',
+    icon: '⚡',
+    name: 'Hyperdrive Launch',
+    desc: 'Win a match in 9 turns or fewer.',
+  },
+  hot_streak: {
+    id: 'hot_streak',
+    icon: '🔥',
+    name: 'Cosmic Streak',
+    desc: 'Win 3 matches in a row.',
+  },
+  tactician: {
+    id: 'tactician',
+    icon: '🧠',
+    name: 'Master Tactician',
+    desc: 'Defeat Tactical AI opponents.',
+  },
+  epic_mission: {
+    id: 'epic_mission',
+    icon: '🌌',
+    name: 'Epic Sanctuary',
+    desc: 'Win a match with a 4 or 5 Alien Species goal.',
+  },
+  full_table: {
+    id: 'full_table',
+    icon: '🛸',
+    name: 'Galactic Champion',
+    desc: 'Win a 4-player or 5-player mission.',
+  },
+  hazard_survivor: {
+    id: 'hazard_survivor',
+    icon: '🛡️',
+    name: 'Storm Navigator',
+    desc: 'Win a match where 4+ Hazards were unleashed.',
+  },
+};
+
+function defaultProfile() {
+  return {
+    gamesPlayed: 0,
+    wins: 0,
+    currentStreak: 0,
+    bestStreak: 0,
+    fastestWinTurns: null,
+    xp: 0,
+    tutorialCompleted: false,
+    badges: [],
+    speciesWins: {},
+  };
+}
+function loadProfile() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaultProfile();
+    const parsed = JSON.parse(raw);
+    return { ...defaultProfile(), ...parsed, badges: Array.isArray(parsed.badges) ? parsed.badges : [] };
+  } catch {
+    return defaultProfile();
+  }
+}
+function saveProfile(profile) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
+  } catch {
+    // Ignore storage issues
+  }
+}
+function getRankInfo(xp) {
+  let current = RANKS[0];
+  let next = RANKS[1] || null;
+  for (let i = 0; i < RANKS.length; i++) {
+    if (xp >= RANKS[i].minXp) {
+      current = RANKS[i];
+      next = RANKS[i + 1] || null;
+    }
+  }
+  const progressPct = next
+    ? Math.min(100, Math.round(((xp - current.minXp) / (next.minXp - current.minXp)) * 100))
+    : 100;
+  return { current, next, progressPct };
+}
+function recordMatchResult({ won, state, isTutorial = false }) {
+  const profile = loadProfile();
+  const newlyUnlocked = [];
+
+  const grant = (badgeId) => {
+    if (!profile.badges.includes(badgeId) && BADGES[badgeId]) {
+      profile.badges.push(badgeId);
+      newlyUnlocked.push(BADGES[badgeId]);
+    }
+  };
+
+  let xpGained = 0;
+
+  if (isTutorial) {
+    if (won) {
+      profile.tutorialCompleted = true;
+      xpGained = 120;
+      grant('academy_grad');
+    }
+  } else {
+    profile.gamesPlayed += 1;
+    if (won) {
+      profile.wins += 1;
+      profile.currentStreak += 1;
+      profile.bestStreak = Math.max(profile.bestStreak, profile.currentStreak);
+      if (profile.fastestWinTurns === null || state.turnNumber < profile.fastestWinTurns) {
+        profile.fastestWinTurns = state.turnNumber;
+      }
+      if (state.winningSpecies) {
+        profile.speciesWins[state.winningSpecies] = (profile.speciesWins[state.winningSpecies] || 0) + 1;
+      }
+
+      xpGained = 100 + (state.config.aiDifficulty === 'tactical' ? 40 : 15) + (state.config.playerCount - 2) * 20;
+      if (profile.currentStreak >= 2) xpGained += 25;
+
+      grant('first_rescue');
+      if (state.turnNumber <= 9) grant('speed_runner');
+      if (profile.currentStreak >= 3) grant('hot_streak');
+      if (state.config.aiDifficulty === 'tactical') grant('tactician');
+      if (state.config.winTarget >= 4) grant('epic_mission');
+      if (state.config.playerCount >= 4) grant('full_table');
+      if (state.stats.hazardsPlayed >= 4) grant('hazard_survivor');
+    } else {
+      profile.currentStreak = 0;
+      xpGained = 35; // Participation XP keeps players progressing even on losses!
+    }
+  }
+
+  xpGained += newlyUnlocked.length * 50;
+  profile.xp += xpGained;
+  saveProfile(profile);
+
+  return { profile, xpGained, newlyUnlocked };
+}
+
+
+// Butterfly Space Rescue — Interactive Guided Tutorial Mode (Mission Academy)
+// Uses the exact official 50-card rules engine with a curated starter deal so new players
+// learn every core rule hands-on in ~2 minutes without ever getting stuck.
+
+/**
+ * Create a rules-valid 50-card Tutorial match (You vs Trainer Nova, 3-Alien Goal)
+ * with a carefully arranged opening hand & top deck so every mechanic shines cleanly.
+ */
+function createTutorialGame() {
+  const state = createGame({
+    playerCount: 2,
+    winTarget: 3,
+    aiDifficulty: 'casual',
+    firstPlayer: 'human',
+    seed: 20261226,
+  });
+
+  state.players[1].name = 'Trainer Nova';
+  state.players[1].badge = 'TN';
+  state.players[1].tagline = 'Academy Instructor';
+  state.isTutorial = true;
+
+  // Gather all 50 cards back into a pool to arrange a clean, guaranteed-fun tutorial deal
+  const pool = [...state.deck, ...state.players[0].hand, ...state.players[1].hand];
+  const takeByUid = (uid) => {
+    const idx = pool.findIndex((c) => c.uid === uid);
+    if (idx === -1) return pool.pop();
+    return pool.splice(idx, 1)[0];
+  };
+
+  // Curated Human starting hand (5 cards):
+  // Moon Explorers (draw 2), Butterfly Shuttle (deck deploy + 3t), Alien Abduction (hazard),
+  // Chrysalis Shamans (stash), Asteroid Field (hazard)
+  state.players[0].hand = [
+    takeByUid('alien-06'),   // Moon Explorers
+    takeByUid('shuttle-01'), // Butterfly Shuttle
+    takeByUid('hazard-07'),  // Alien Abduction
+    takeByUid('alien-01'),   // Chrysalis Shamans
+    takeByUid('hazard-01'),  // Asteroid Field
+  ];
+
+  // Curated Trainer Nova starting hand (5 cards) — plays smoothly without wiping Turn 1
+  state.players[1].hand = [
+    takeByUid('alien-16'),   // Guardians of the Cocoon Kingdom
+    takeByUid('alien-21'),   // Caterpillar Queens
+    takeByUid('alien-07'),   // Moon Explorers
+    takeByUid('alien-26'),   // Crystal Moths
+    takeByUid('shuttle-02'), // Butterfly Shuttle
+  ];
+
+  // Put Moon Explorers (alien-08) near top of Deck for Turn 1 draw, and keep alien-09 & alien-10
+  // inside Deck so Butterfly Shuttle can always find Moon Explorers!
+  const topDraw1 = takeByUid('alien-08'); // Drawn on Turn 1 -> gives backup Moon Explorers for Turn 3 win!
+  const drawAfterMoon1 = takeByUid('alien-22'); // Drawn from Moon Explorers effect
+  const drawAfterMoon2 = takeByUid('hazard-08'); // Drawn from Moon Explorers effect (extra Alien Abduction)
+
+  // Stack top of deck (pop() takes from end of array)
+  state.deck = [...pool, drawAfterMoon2, drawAfterMoon1, topDraw1];
+
+  // Sanity guard: exact 50-card conservation
+  if (countTotalCards(state) !== 50) {
+    throw new Error(`Tutorial deck integrity error: ${countTotalCards(state)}`);
+  }
+
+  state.log = [];
+  state.lastEvent = {
+    id: 1,
+    turn: 1,
+    kind: 'system',
+    text: 'Welcome to Mission Academy! Follow the Commander Guide to learn Butterfly Space Rescue step by step.',
+    cardUid: null,
+    cardName: null,
+    cardImageKey: null,
+    actorIndex: null,
+  };
+  state.log.push(state.lastEvent);
+
+  return state;
+}
+
+/**
+ * Dynamically compute the active tutorial guidance step from live game state.
+ * Guarantees the player can NEVER soft-lock regardless of card order.
+ */
+function getTutorialGuidance(state) {
+  if (!state || !state.isTutorial || state.phase === 'GAME_OVER') return null;
+
+  const me = state.players[0];
+  const winTarget = state.config.winTarget;
+  const choice = state.pendingChoice;
+
+  // Opponent's turn
+  if (state.currentPlayerIndex !== 0 && (!choice || choice.playerIndex !== 0)) {
+    return {
+      step: 5,
+      totalSteps: 7,
+      title: 'Step 5: Watch Trainer Nova’s Turn',
+      body: 'Opponents follow the exact same rules: Draw 1 card, play up to 1 Alien + 1 Spaceship + any Hazards, then end turn. Watch the Move Callout to track their plays!',
+      highlightSelector: '.opponent-tray.active-turn',
+    };
+  }
+
+  // Interactive Choice moments
+  if (state.phase === 'RESOLVING_CHOICE' && choice && choice.playerIndex === 0) {
+    if (choice.type === 'SHUTTLE_PICK_ALIEN') {
+      return {
+        step: 3,
+        totalSteps: 7,
+        title: 'Step 3b: Butterfly Shuttle Combo!',
+        body: 'Butterfly Shuttle pulls ANY Alien Species straight from the Deck onto your Planet—and triggers its effect! Pick Moon Explorers to reach 2/3 toward victory.',
+        highlightSelector: '#choice-dialog',
+      };
+    }
+    if (choice.type === 'END_TURN_DISCARD') {
+      return {
+        step: 4,
+        totalSteps: 7,
+        title: 'Step 4b: 5-Card Hand Limit',
+        body: 'You can hold at most 5 cards at the end of your turn. Tap extra cards in your hand to mark them for discard (keep Moon Explorers & Hazards!), then tap Confirm Discard.',
+        highlightSelector: '#hand-cards-strip',
+      };
+    }
+    return {
+      step: 6,
+      totalSteps: 7,
+      title: 'Resolve Your Card Effect',
+      body: choice.prompt || 'Follow the glowing highlight to pick a target card.',
+      highlightSelector: '#targeting-banner',
+    };
+  }
+
+  // Step 1: Turn 1 Draw
+  if (state.phase === 'DRAW' && state.turnNumber === 1) {
+    return {
+      step: 1,
+      totalSteps: 7,
+      title: 'Step 1: Draw a Card to Start Your Turn',
+      body: `To win, assemble ${winTarget} matching Alien Species + 1 Spaceship on your Planet by the end of your turn. Tap the glowing Draw Pile or Draw Card button to begin!`,
+      highlightSelector: '#footer-draw-btn',
+      highlightCardUid: null,
+    };
+  }
+
+  // Step 7: Win Ready!
+  if (state.phase === 'ACTION' && checkPlayerWin(me, winTarget)) {
+    return {
+      step: 7,
+      totalSteps: 7,
+      title: 'Step 7: Mission Ready — Launch & Win!',
+      body: 'You have 3 matching Alien Species AND an active Butterfly Shuttle on your Planet! Click “🚀 Launch & Win!” to end your turn and rescue your crew!',
+      highlightSelector: '#footer-end-btn',
+    };
+  }
+
+  // Turn 1 Action Steps
+  if (state.phase === 'ACTION' && state.turnNumber === 1) {
+    if (state.turnState.aliensPlayedThisTurn === 0) {
+      const moon = me.hand.find((c) => c.speciesId === 'moon_explorers');
+      return {
+        step: 2,
+        totalSteps: 7,
+        title: 'Step 2: Play 1 Alien Species Card',
+        body: 'You may play 1 Alien Species card from your hand per turn. Tap Moon Explorers below, then press Play Card—it lands on your Planet and draws 2 bonus cards!',
+        highlightCardUid: moon ? moon.uid : me.hand.find((c) => c.type === 'alien')?.uid || null,
+      };
+    }
+
+    if (state.turnState.spaceshipsPlayedThisTurn === 0 && !state.turnState.spaceshipLockedThisTurn) {
+      const shuttle = me.hand.find((c) => c.type === 'spaceship');
+      if (shuttle) {
+        return {
+          step: 3,
+          totalSteps: 7,
+          title: 'Step 3: Launch a Butterfly Shuttle',
+          body: 'You need a Spaceship on your Planet to win (it lasts 3 turns!). Tap Butterfly Shuttle and Play Card—it also deploys a free Alien Species straight from the Deck!',
+          highlightCardUid: shuttle.uid,
+        };
+      }
+    }
+
+    return {
+      step: 4,
+      totalSteps: 7,
+      title: 'Step 4: End Your Turn',
+      body: 'Great start! You already used your 1 Alien and 1 Spaceship play this turn. Click End Turn (discarding down to 5 cards if prompted) to see Trainer Nova’s move.',
+      highlightSelector: '#footer-end-btn',
+    };
+  }
+
+  // Later Turns: Draw Step
+  if (state.phase === 'DRAW') {
+    return {
+      step: 6,
+      totalSteps: 7,
+      title: 'Step 6: Your Next Turn — Draw!',
+      body: 'Notice your Butterfly Shuttle countdown ticked down by 1 turn! Tap Draw Card to start your turn and finish your winning set.',
+      highlightSelector: '#footer-draw-btn',
+    };
+  }
+
+  // Later Turns: Action Step — teach Hazards (unlimited!) & completing the 3-card set
+  const playableHazard = me.hand.find((c) => c.type === 'hazard' && canPlayCard(state, 0, c.uid).playable);
+  if (playableHazard && state.stats.hazardsPlayed === 0) {
+    return {
+      step: 6,
+      totalSteps: 7,
+      title: 'Step 6: Unleash a Hazard (Unlimited/Turn!)',
+      body: `Unlike Aliens & Spaceships, you can play as many Hazards as you want per turn! Tap ${playableHazard.name} to disrupt Trainer Nova—or play your final Alien to win!`,
+      highlightCardUid: playableHazard.uid,
+    };
+  }
+
+  const myCounts = getSpeciesCounts(me);
+  const finishingAlien = me.hand.find(
+    (c) => c.type === 'alien' && canPlayCard(state, 0, c.uid).playable && (myCounts[c.speciesId] || 0) >= 1
+  );
+  const needShip = me.planetSpaceships.length === 0;
+  const playableShip = needShip ? me.hand.find((c) => c.type === 'spaceship' && canPlayCard(state, 0, c.uid).playable) : null;
+
+  return {
+    step: 6,
+    totalSteps: 7,
+    title: 'Step 6: Complete Your Winning Set!',
+    body: finishingAlien
+      ? `Play ${finishingAlien.name} to advance your matching set toward ${winTarget}/${winTarget}, then End Turn with a Spaceship on your Planet to win!`
+      : playableShip
+      ? 'Launch a Butterfly Shuttle to secure your Spaceship and pull your final matching Alien from the Deck!'
+      : `Build ${winTarget} matching Alien Species + 1 Spaceship on your Planet, then End Turn to win!`,
+    highlightCardUid: finishingAlien?.uid || playableShip?.uid || null,
+  };
+}
+
+
 // Butterfly Space Rescue — Interactive Phone & Desktop Tabletop Controller
+// Includes procedural music & SFX, spring-physics card flights, slower readable AI pacing,
+// live AI move callouts, interactive 7-step Tutorial mode, and career progression/badges.
+
+
+
 
 
 
 
 const SPEED_MODES = [
-  { id: 'normal', label: '1×', ms: 820 },
-  { id: 'fast', label: '2×', ms: 360 },
-  { id: 'turbo', label: '3×', ms: 120 },
+  { id: 'relaxed', label: '1×', name: 'Relaxed', ms: 1650 },
+  { id: 'standard', label: '2×', name: 'Standard', ms: 980 },
+  { id: 'brisk', label: '3×', name: 'Brisk', ms: 460 },
 ];
 
 const app = {
@@ -3580,12 +4936,15 @@ const app = {
     aiDifficulty: 'tactical',
     firstPlayer: 'human',
   },
-  speedIdx: 0,
+  speedIdx: 0, // Default Relaxed (1650ms) so players can clearly follow every AI move
   selectedHandUid: null,
   discardSelectedUids: new Set(),
   aiTimer: null,
+  calloutTimer: null,
+  badgeToastTimer: null,
   runToken: 0,
   victoryShown: false,
+  lastMatchReward: null,
   activeModalChoiceId: null,
 };
 
@@ -3610,8 +4969,182 @@ function cancelAiLoop() {
   }
 }
 
+function hideAiCallout() {
+  const el = document.getElementById('ai-move-callout');
+  if (el) {
+    el.hidden = true;
+    el.innerHTML = '';
+  }
+  if (app.calloutTimer) {
+    clearTimeout(app.calloutTimer);
+    app.calloutTimer = null;
+  }
+}
+
+function showAiMoveCallout(actor, entry) {
+  if (!actor || actor.isHuman || !entry) return;
+  const el = document.getElementById('ai-move-callout');
+  if (!el) return;
+
+  el.className = `ai-move-callout kind-${entry.kind}`;
+  const artHtml = entry.cardImageKey
+    ? `<img class="ai-move-callout-art" src="${esc(resolveCardImage(entry.cardImageKey))}" alt="${esc(entry.cardName || '')}" />`
+    : `<div class="avatar-badge" style="background:${actor.color};width:38px;height:38px;font-size:13px;">${esc(actor.badge)}</div>`;
+
+  el.innerHTML = `
+    ${artHtml}
+    <div class="ai-move-callout-copy">
+      <span class="ai-move-callout-actor">${esc(actor.name)} · Turn ${entry.turn}</span>
+      <span class="ai-move-callout-text">${esc(entry.text)}</span>
+    </div>
+  `;
+  el.hidden = false;
+
+  if (app.calloutTimer) clearTimeout(app.calloutTimer);
+  const holdMs = Math.max(1350, getSpeed().ms + 450);
+  app.calloutTimer = setTimeout(() => {
+    el.hidden = true;
+  }, holdMs);
+}
+
+function showBadgeToast(badge) {
+  const el = document.getElementById('badge-toast');
+  if (!el || !badge) return;
+  sfx.badgeUnlock();
+  el.innerHTML = `
+    <span class="badge-toast-icon">${esc(badge.icon)}</span>
+    <div class="badge-toast-copy">
+      <strong>Badge Unlocked: ${esc(badge.name)}</strong>
+      <span>${esc(badge.desc)} (+50 XP)</span>
+    </div>
+  `;
+  el.hidden = false;
+  if (app.badgeToastTimer) clearTimeout(app.badgeToastTimer);
+  app.badgeToastTimer = setTimeout(() => {
+    el.hidden = true;
+  }, 4200);
+}
+
+/* =========================================================
+   CARD ZONE DIFFING & SPRING-PHYSICS FLIGHT ORCHESTRATION
+   ========================================================= */
+function snapshotCardZones(state) {
+  const zones = new Map();
+  if (!state) return zones;
+  for (const c of state.deck) zones.set(c.uid, { zone: 'deck', card: c });
+  for (const c of state.discard) zones.set(c.uid, { zone: 'discard', card: c });
+  for (const p of state.players) {
+    for (const c of p.hand) zones.set(c.uid, { zone: `hand:${p.index}`, card: c });
+    for (const c of p.planetAliens) zones.set(c.uid, { zone: `planet:${p.index}`, card: c });
+    for (const s of p.planetSpaceships) zones.set(s.card.uid, { zone: `planet:${p.index}`, card: s.card });
+    for (const c of p.stashedCards) zones.set(c.uid, { zone: `stash:${p.index}`, card: c });
+  }
+  return zones;
+}
+
+function rectForZone(positions, zoneName, cardUid) {
+  if (cardUid && positions.has(`card:${cardUid}`)) {
+    return positions.get(`card:${cardUid}`);
+  }
+  if (zoneName === 'deck') return positions.get('zone:deck');
+  if (zoneName === 'discard') return positions.get('zone:discard');
+  if (zoneName === 'hand:0') return positions.get('zone:my-hand');
+  if (zoneName === 'planet:0' || zoneName === 'stash:0') return positions.get('zone:my-planet');
+  if (zoneName.startsWith('hand:') || zoneName.startsWith('planet:') || zoneName.startsWith('stash:')) {
+    const idx = zoneName.split(':')[1];
+    return positions.get(`zone:opp-${idx}`);
+  }
+  return null;
+}
+
+function animateCardMovements(beforeZones, beforePos, state) {
+  const afterZones = snapshotCardZones(state);
+  const afterPos = captureCardPositions();
+  let flights = 0;
+
+  for (const [uid, afterInfo] of afterZones.entries()) {
+    const beforeInfo = beforeZones.get(uid);
+    if (!beforeInfo || beforeInfo.zone === afterInfo.zone) continue;
+    if (flights >= 6) break;
+
+    const card = afterInfo.card;
+    const fromRect = rectForZone(beforePos, beforeInfo.zone, uid);
+    const toRect = rectForZone(afterPos, afterInfo.zone, uid);
+    if (!fromRect || !toRect) continue;
+
+    // Determine if card should stay face-down (opponent draw or Chrysalis stash)
+    const isAiDraw = beforeInfo.zone === 'deck' && afterInfo.zone.startsWith('hand:') && afterInfo.zone !== 'hand:0';
+    const isStash = afterInfo.zone.startsWith('stash:');
+    const isHumanDraw = beforeInfo.zone === 'deck' && afterInfo.zone === 'hand:0';
+    const isPlanetArrival = afterInfo.zone.startsWith('planet:');
+    const isDiscard = afterInfo.zone === 'discard';
+
+    const glowColor =
+      card.type === 'spaceship'
+        ? 'rgba(251, 191, 36, 0.85)'
+        : card.type === 'hazard'
+        ? 'rgba(251, 113, 133, 0.85)'
+        : card.accent || 'rgba(34, 211, 238, 0.78)';
+
+    flyCard({
+      imageKey: card.imageKey,
+      fromRect,
+      toRect,
+      faceDown: isAiDraw || isStash,
+      flipOnFlight: isHumanDraw,
+      duration: isDiscard ? 460 : 560,
+      arcHeight: isPlanetArrival ? 82 : 58,
+      glowColor,
+    });
+
+    if (isPlanetArrival || isHumanDraw) {
+      pulseArrivedCard(uid, card.type);
+    }
+
+    flights += 1;
+  }
+}
+
+function runWithPhysics(mutateFn) {
+  const beforeZones = snapshotCardZones(app.state);
+  const beforePos = captureCardPositions();
+  const prevTurnOwner = app.state?.currentPlayerIndex;
+  const prevLogLen = app.state?.log.length || 0;
+
+  const result = mutateFn();
+
+  render();
+  animateCardMovements(beforeZones, beforePos, app.state);
+
+  if (app.state && app.state.log.length > prevLogLen) {
+    const latest = app.state.log[app.state.log.length - 1];
+    playSoundForEvent(latest);
+
+    // Show prominent AI Move Callout whenever an AI makes a meaningful move
+    if (latest.actorIndex !== null && latest.actorIndex > 0) {
+      showAiMoveCallout(app.state.players[latest.actorIndex], latest);
+    }
+  }
+
+  // Gentle chime when turn returns to the Human player
+  if (
+    app.state &&
+    app.state.phase === 'DRAW' &&
+    app.state.currentPlayerIndex === 0 &&
+    prevTurnOwner !== 0
+  ) {
+    setTimeout(() => sfx.turnStart(), 220);
+  }
+
+  return result;
+}
+
 function playSoundForEvent(entry) {
   if (!entry) return;
+  if (entry.cardName === 'Alien Abduction') {
+    sfx.abduct();
+    return;
+  }
   switch (entry.kind) {
     case 'draw':
       sfx.draw();
@@ -3635,13 +5168,18 @@ function playSoundForEvent(entry) {
   }
 }
 
-function startNewGame(config = app.setupConfig) {
+function startNewGame(config = app.setupConfig, tutorial = false) {
+  unlockAudioOnGesture();
   cancelAiLoop();
-  app.setupConfig = { ...app.setupConfig, ...config };
-  app.state = createGame(app.setupConfig);
+  hideAiCallout();
+  if (!tutorial) {
+    app.setupConfig = { ...app.setupConfig, ...config };
+  }
+  app.state = tutorial ? createTutorialGame() : createGame(app.setupConfig);
   app.selectedHandUid = null;
   app.discardSelectedUids.clear();
   app.victoryShown = false;
+  app.lastMatchReward = null;
   app.activeModalChoiceId = null;
 
   closeDialog('setup-dialog');
@@ -3664,10 +5202,6 @@ function closeDialog(id) {
   if (dlg && dlg.open) {
     dlg.close();
   }
-}
-
-function isHumanControllingChoice(state) {
-  return Boolean(state && state.pendingChoice && state.players[state.pendingChoice.playerIndex]?.isHuman);
 }
 
 function isBoardTargetingChoice(choice) {
@@ -3698,7 +5232,7 @@ function isModalChoice(choice) {
   );
 }
 
-function isValidBoardTarget(choice, targetPlayerIndex, zone, cardUid) {
+function isValidBoardTarget(choice, targetPlayerIndex, zone) {
   if (!choice || !app.state.players[choice.playerIndex]?.isHuman) return false;
   if (choice.type === 'ASTEROID_TARGET') {
     return targetPlayerIndex !== choice.playerIndex && zone === 'spaceship';
@@ -3719,7 +5253,6 @@ function scheduleAiIfNeeded() {
   const s = app.state;
   if (!s || s.phase === 'GAME_OVER') return;
 
-  // Check whether an AI needs to resolve a pending choice OR take its turn
   const aiNeedsChoice = s.phase === 'RESOLVING_CHOICE' && s.pendingChoice && !s.players[s.pendingChoice.playerIndex].isHuman;
   const aiTurnActive = (s.phase === 'DRAW' || s.phase === 'ACTION') && !s.players[s.currentPlayerIndex].isHuman;
 
@@ -3728,39 +5261,37 @@ function scheduleAiIfNeeded() {
   const token = app.runToken;
   if (app.aiTimer) clearTimeout(app.aiTimer);
 
+  // Give slightly extra breathing time when starting a new opponent's turn or after a big play
+  const delayMs = s.phase === 'DRAW' ? Math.round(getSpeed().ms * 0.9) : getSpeed().ms;
+
   app.aiTimer = setTimeout(() => {
     if (token !== app.runToken) return;
     runSingleAiStep();
-  }, getSpeed().ms);
+  }, delayMs);
 }
 
 function runSingleAiStep() {
   const s = app.state;
   if (!s || s.phase === 'GAME_OVER') return;
 
-  const prevLogLen = s.log.length;
-
-  if (s.phase === 'RESOLVING_CHOICE' && s.pendingChoice && !s.players[s.pendingChoice.playerIndex].isHuman) {
-    const ans = chooseAiResolution(s);
-    if (ans) {
-      resolvePendingChoice(s, ans);
+  runWithPhysics(() => {
+    if (s.phase === 'RESOLVING_CHOICE' && s.pendingChoice && !s.players[s.pendingChoice.playerIndex].isHuman) {
+      const ans = chooseAiResolution(s);
+      if (ans) {
+        resolvePendingChoice(s, ans);
+      }
+    } else if (s.phase === 'DRAW' && !s.players[s.currentPlayerIndex].isHuman) {
+      performDrawStep(s);
+    } else if (s.phase === 'ACTION' && !s.players[s.currentPlayerIndex].isHuman) {
+      const act = chooseAiAction(s, s.currentPlayerIndex);
+      if (act.type === 'PLAY') {
+        playCard(s, s.currentPlayerIndex, act.cardUid);
+      } else {
+        requestEndTurn(s, s.currentPlayerIndex);
+      }
     }
-  } else if (s.phase === 'DRAW' && !s.players[s.currentPlayerIndex].isHuman) {
-    performDrawStep(s);
-  } else if (s.phase === 'ACTION' && !s.players[s.currentPlayerIndex].isHuman) {
-    const act = chooseAiAction(s, s.currentPlayerIndex);
-    if (act.type === 'PLAY') {
-      playCard(s, s.currentPlayerIndex, act.cardUid);
-    } else {
-      requestEndTurn(s, s.currentPlayerIndex);
-    }
-  }
+  });
 
-  if (s.log.length > prevLogLen) {
-    playSoundForEvent(s.log[s.log.length - 1]);
-  }
-
-  render();
   scheduleAiIfNeeded();
 }
 
@@ -3768,74 +5299,62 @@ function runSingleAiStep() {
    HUMAN ACTIONS
    ========================================================= */
 function handleHumanDraw() {
+  unlockAudioOnGesture();
   const s = app.state;
   if (!s || s.phase !== 'DRAW' || !s.players[s.currentPlayerIndex].isHuman) return;
-  const res = performDrawStep(s);
-  if (res.ok) {
-    sfx.draw();
-    app.selectedHandUid = null;
-    render();
-  }
+  hideAiCallout();
+  app.selectedHandUid = null;
+  runWithPhysics(() => performDrawStep(s));
 }
 
 function handleHumanPlayCard(cardUid) {
+  unlockAudioOnGesture();
   const s = app.state;
   if (!s || s.phase !== 'ACTION' || !s.players[s.currentPlayerIndex].isHuman) return;
-  const prevLen = s.log.length;
-  const res = playCard(s, 0, cardUid);
-  if (!res.ok) return;
   app.selectedHandUid = null;
   app.discardSelectedUids.clear();
-  if (s.log.length > prevLen) {
-    playSoundForEvent(s.log[s.log.length - 1]);
-  }
-  render();
+  runWithPhysics(() => playCard(s, 0, cardUid));
   scheduleAiIfNeeded();
 }
 
 function handleHumanEndTurn() {
+  unlockAudioOnGesture();
   const s = app.state;
   if (!s || s.phase !== 'ACTION' || !s.players[s.currentPlayerIndex].isHuman) return;
   app.selectedHandUid = null;
   app.discardSelectedUids.clear();
-  const prevLen = s.log.length;
-  requestEndTurn(s, 0);
-  if (s.log.length > prevLen) {
-    playSoundForEvent(s.log[s.log.length - 1]);
-  }
-  render();
+  runWithPhysics(() => requestEndTurn(s, 0));
   scheduleAiIfNeeded();
 }
 
 function handleBoardTargetClick(targetPlayerIndex, zone, cardUid) {
+  unlockAudioOnGesture();
   const s = app.state;
   const choice = s?.pendingChoice;
-  if (!choice || !isValidBoardTarget(choice, targetPlayerIndex, zone, cardUid)) return;
-  const prevLen = s.log.length;
-  const res = resolvePendingChoice(s, { targetPlayerIndex, zone, cardUid });
-  if (res.ok) {
-    if (s.log.length > prevLen) playSoundForEvent(s.log[s.log.length - 1]);
-    render();
-    scheduleAiIfNeeded();
-  }
+  if (!choice || !isValidBoardTarget(choice, targetPlayerIndex, zone)) return;
+  runWithPhysics(() => resolvePendingChoice(s, { targetPlayerIndex, zone, cardUid }));
+  scheduleAiIfNeeded();
 }
 
 function handleSkipOptionalChoice() {
+  unlockAudioOnGesture();
   const s = app.state;
   const choice = s?.pendingChoice;
   if (!choice || !choice.optional) return;
-  if (choice.type === 'GUARDIAN_RETURN') {
-    resolvePendingChoice(s, { skip: true });
-  } else if (choice.type === 'CRYSTAL_MODE') {
-    resolvePendingChoice(s, { mode: 'skip' });
-  }
   closeDialog('choice-dialog');
   app.activeModalChoiceId = null;
-  render();
+  runWithPhysics(() => {
+    if (choice.type === 'GUARDIAN_RETURN') {
+      resolvePendingChoice(s, { skip: true });
+    } else if (choice.type === 'CRYSTAL_MODE') {
+      resolvePendingChoice(s, { mode: 'skip' });
+    }
+  });
   scheduleAiIfNeeded();
 }
 
 function handleConfirmDiscard() {
+  unlockAudioOnGesture();
   const s = app.state;
   const choice = s?.pendingChoice;
   if (!choice || !isHandDiscardChoice(choice) || !s.players[choice.playerIndex].isHuman) return;
@@ -3845,14 +5364,10 @@ function handleConfirmDiscard() {
       : Math.min(choice.count, s.players[0].hand.length);
   if (app.discardSelectedUids.size !== required) return;
 
-  const prevLen = s.log.length;
-  const res = resolvePendingChoice(s, { cardUids: [...app.discardSelectedUids] });
-  if (res.ok) {
-    app.discardSelectedUids.clear();
-    if (s.log.length > prevLen) playSoundForEvent(s.log[s.log.length - 1]);
-    render();
-    scheduleAiIfNeeded();
-  }
+  const uids = [...app.discardSelectedUids];
+  app.discardSelectedUids.clear();
+  runWithPhysics(() => resolvePendingChoice(s, { cardUids: uids }));
+  scheduleAiIfNeeded();
 }
 
 /* =========================================================
@@ -3877,7 +5392,7 @@ function openCardZoom(card, contextNote = '') {
           <strong>Official Card Effect:</strong><br />
           ${esc(card.effectText)}
         </div>
-        ${contextNote ? `<p style="margin-top:12px;color:var(--gold-bright);font-size:13px;font-weight:600;">${esc(contextNote)}</p>` : ''}
+        ${contextNote ? `<p style="margin-top:12px;color:var(--gold-bright);font-size:13px;font-weight:700;">${esc(contextNote)}</p>` : ''}
       </div>
     </div>
   `;
@@ -3913,12 +5428,12 @@ function openChoiceModalIfNeeded() {
         <button type="button" class="choice-card-btn" data-crystal-mode="mode1" ${choice.canMode1 ? '' : 'disabled'}>
           <strong>Option 1: Hand Disruption</strong>
           <span>Discard 1 card from your hand, then ALL opponents discard 2 cards.</span>
-          ${choice.canMode1 ? '' : '<span style="color:var(--rose);">Requires at least 1 card in your hand.</span>'}
+          ${choice.canMode1 ? '' : '<span style="color:#fda4af;">Requires at least 1 card in your hand.</span>'}
         </button>
         <button type="button" class="choice-card-btn" data-crystal-mode="mode2" ${choice.canMode2 ? '' : 'disabled'}>
           <strong>Option 2: Precision Strike</strong>
           <span>Discard 2 cards from your hand, then Destroy 1 card (Alien or Spaceship) on an opponent's Planet.</span>
-          ${choice.canMode2 ? '' : '<span style="color:var(--rose);">Requires 2 cards in hand & an opponent Planet card.</span>'}
+          ${choice.canMode2 ? '' : '<span style="color:#fda4af;">Requires 2 cards in hand & an opponent Planet card.</span>'}
         </button>
       </div>
     `;
@@ -3931,8 +5446,7 @@ function openChoiceModalIfNeeded() {
       sfx.select();
       closeDialog('choice-dialog');
       app.activeModalChoiceId = null;
-      resolvePendingChoice(app.state, { mode });
-      render();
+      runWithPhysics(() => resolvePendingChoice(app.state, { mode }));
       scheduleAiIfNeeded();
     };
     bodyEl.onclick = handler;
@@ -3949,11 +5463,8 @@ function openChoiceModalIfNeeded() {
 
     const myCounts = getSpeciesCounts(s.players[0]);
     const winTarget = s.config.winTarget;
-
-    // Group identical-function cards cleanly so player sees each unique card type/species + count in deck
     const eligible = isShuttle ? s.deck.filter((c) => c.type === 'alien') : [...s.deck];
 
-    // Sort: matching species on player's planet first, then other aliens, then spaceships, then hazards
     const groupMap = new Map();
     for (const c of eligible) {
       const key = c.type === 'alien' ? `alien:${c.speciesId}` : c.type === 'spaceship' ? 'spaceship' : `hazard:${c.hazardId}`;
@@ -3984,14 +5495,15 @@ function openChoiceModalIfNeeded() {
         ${groups
           .map(({ representative: c, count, onPlanet }) => {
             let hint = `${count} in Deck`;
+            const isTutPick = s.isTutorial && isShuttle && c.speciesId === 'moon_explorers';
             if (c.type === 'alien' && onPlanet > 0) {
-              hint = onPlanet + 1 >= winTarget ? `WINNING SET (${onPlanet}/${winTarget}) · ${count} left` : `On Planet: ${onPlanet}/${winTarget} · ${count} left`;
+              hint = onPlanet + 1 >= winTarget ? `★ WINNING SET (${onPlanet}/${winTarget})` : `On Planet: ${onPlanet}/${winTarget} · ${count} left`;
             }
             return `
-              <button type="button" class="picker-item" data-pick-uid="${esc(c.uid)}" title="${esc(c.effectText)}">
+              <button type="button" class="picker-item ${isTutPick ? 'tutorial-highlight' : ''}" data-pick-uid="${esc(c.uid)}" title="${esc(c.effectText)}">
                 <img src="${esc(resolveCardImage(c.imageKey))}" alt="${esc(c.name)}" />
                 <div class="picker-meta">${esc(c.name)}</div>
-                <div class="picker-hint">${esc(hint)}</div>
+                <div class="picker-hint">${esc(isTutPick ? '★ Tutorial Pick · ' + hint : hint)}</div>
               </button>
             `;
           })
@@ -4007,10 +5519,7 @@ function openChoiceModalIfNeeded() {
       sfx.select();
       closeDialog('choice-dialog');
       app.activeModalChoiceId = null;
-      const prevLen = app.state.log.length;
-      resolvePendingChoice(app.state, { cardUid: uid });
-      if (app.state.log.length > prevLen) playSoundForEvent(app.state.log[app.state.log.length - 1]);
-      render();
+      runWithPhysics(() => resolvePendingChoice(app.state, { cardUid: uid }));
       scheduleAiIfNeeded();
     };
     footerEl.onclick = null;
@@ -4166,20 +5675,41 @@ function openVictoryModalIfNeeded() {
   const s = app.state;
   if (!s || s.phase !== 'GAME_OVER' || app.victoryShown) return;
   app.victoryShown = true;
+  hideAiCallout();
 
   const winner = s.players[s.winnerIndex];
   const spInfo = SPECIES_INFO[s.winningSpecies];
   const winningAliens = winner.planetAliens.filter((c) => c.speciesId === s.winningSpecies).slice(0, s.config.winTarget);
   const winningShip = winner.planetSpaceships[0]?.card;
 
+  // Record career progression, rank XP, streak, and badges
+  const reward = recordMatchResult({ won: winner.isHuman, state: s, isTutorial: Boolean(s.isTutorial) });
+  app.lastMatchReward = reward;
+  const rank = getRankInfo(reward.profile.xp);
+
+  if (winner.isHuman) {
+    launchVictoryConfetti();
+  }
+  if (reward.newlyUnlocked.length > 0) {
+    setTimeout(() => showBadgeToast(reward.newlyUnlocked[0]), 650);
+  }
+
   const body = document.getElementById('victory-dialog-body');
-  document.getElementById('victory-dialog-title').textContent = winner.isHuman
-    ? 'Mission Accomplished!'
+  document.getElementById('victory-dialog-title').textContent = s.isTutorial && winner.isHuman
+    ? '🎓 Academy Training Complete!'
+    : winner.isHuman
+    ? '🦋 Mission Accomplished!'
     : `${winner.name} Completed the Rescue`;
 
   body.innerHTML = `
     <div class="victory-banner">
-      <h3>${winner.isHuman ? 'You Rescued the Cosmos!' : `${esc(winner.name)} Won the Mission!`}</h3>
+      <h3>${
+        s.isTutorial && winner.isHuman
+          ? 'You’re Ready to Rescue the Cosmos!'
+          : winner.isHuman
+          ? 'You Rescued the Cosmos!'
+          : `${esc(winner.name)} Won the Mission!`
+      }</h3>
       <p style="margin:0;color:var(--text-secondary);font-size:13px;">
         Assembled <strong>${s.config.winTarget} ${esc(spInfo?.name || '')}</strong> aboard a <strong>Butterfly Shuttle</strong> in ${s.turnNumber} turns.
       </p>
@@ -4190,6 +5720,36 @@ function openVictoryModalIfNeeded() {
         ${winningShip ? `<img src="${esc(resolveCardImage(winningShip.imageKey))}" alt="${esc(winningShip.name)}" />` : ''}
       </div>
     </div>
+
+    <div class="profile-banner">
+      <div class="profile-rank-group">
+        <span class="profile-rank-icon">${esc(rank.current.icon)}</span>
+        <div>
+          <div class="profile-rank-title">${esc(rank.current.title)} · +${reward.xpGained} XP</div>
+          <div class="profile-xp-bar"><div class="profile-xp-fill" style="width:${rank.progressPct}%"></div></div>
+        </div>
+      </div>
+      <div class="profile-stats-pills">
+        <span class="stat-pill ship-pill">🔥 Streak: ${reward.profile.currentStreak}</span>
+        <span class="stat-pill">🏆 Wins: ${reward.profile.wins}</span>
+      </div>
+    </div>
+
+    ${
+      reward.newlyUnlocked.length > 0
+        ? `
+      <div class="field-group">
+        <span class="field-label">New Badges Unlocked!</span>
+        <div class="badges-row">
+          ${reward.newlyUnlocked
+            .map((b) => `<span class="badge-chip">${esc(b.icon)} ${esc(b.name)}</span>`)
+            .join('')}
+        </div>
+      </div>
+    `
+        : ''
+    }
+
     <div class="stats-row">
       <div class="stat-box"><strong>${s.turnNumber}</strong><span>Total Turns</span></div>
       <div class="stat-box"><strong>${s.stats.aliensPlayed}</strong><span>Aliens Played</span></div>
@@ -4198,12 +5758,53 @@ function openVictoryModalIfNeeded() {
     </div>
   `;
 
+  const rematchBtn = document.getElementById('btn-victory-rematch');
+  if (rematchBtn) {
+    rematchBtn.textContent = s.isTutorial ? '🚀 Start Real Match' : '🚀 Play Again';
+  }
+
+  renderHeader(s);
   openDialog('victory-dialog');
 }
 
 function renderSetupDialog() {
   const coverEl = document.getElementById('setup-cover-img');
   if (coverEl) coverEl.src = resolveCardImage('cover');
+
+  const profile = loadProfile();
+  const rank = getRankInfo(profile.xp);
+  const banner = document.getElementById('setup-profile-banner');
+  if (banner) {
+    banner.innerHTML = `
+      <div class="profile-rank-group">
+        <span class="profile-rank-icon">${esc(rank.current.icon)}</span>
+        <div>
+          <div class="profile-rank-title">${esc(rank.current.title)} (${profile.xp} XP)</div>
+          <div class="profile-xp-bar"><div class="profile-xp-fill" style="width:${rank.progressPct}%"></div></div>
+        </div>
+      </div>
+      <div class="profile-stats-pills">
+        <span class="stat-pill ship-pill">🏆 ${profile.wins} Win${profile.wins === 1 ? '' : 's'}</span>
+        <span class="stat-pill">🔥 ${profile.currentStreak} Streak</span>
+        ${profile.fastestWinTurns ? `<span class="stat-pill stash-pill">⚡ Best: ${profile.fastestWinTurns}t</span>` : ''}
+      </div>
+    `;
+  }
+
+  const allBadges = Object.values(BADGES);
+  const badgesLabel = document.getElementById('setup-badges-label');
+  if (badgesLabel) {
+    badgesLabel.textContent = `Mission Badges (${profile.badges.length}/${allBadges.length})`;
+  }
+  const badgesRow = document.getElementById('setup-badges-row');
+  if (badgesRow) {
+    badgesRow.innerHTML = allBadges
+      .map((b) => {
+        const earned = profile.badges.includes(b.id);
+        return `<span class="badge-chip ${earned ? '' : 'locked'}" title="${esc(b.desc)}">${esc(b.icon)} ${esc(b.name)}</span>`;
+      })
+      .join('');
+  }
 
   document.querySelectorAll('[data-setup-group]').forEach((group) => {
     const key = group.dataset.setupGroup;
@@ -4219,9 +5820,9 @@ function renderSetupDialog() {
 /* =========================================================
    MAIN TABLETOP RENDER
    ========================================================= */
-function renderCardElement({ card, sizeClass, extraClasses = '', badgesHtml = '', dataAttrs = '', showZoom = false }) {
+function renderCardElement({ card, sizeClass, extraClasses = '', badgesHtml = '', dataAttrs = '', styleAttr = '', showZoom = false }) {
   return `
-    <div class="game-card ${sizeClass} ${extraClasses}" ${dataAttrs} role="button" tabindex="0" aria-label="${esc(card.name)}">
+    <div class="game-card ${sizeClass} ${extraClasses}" ${dataAttrs} ${styleAttr ? `style="${styleAttr}"` : ''} role="button" tabindex="0" aria-label="${esc(card.name)}">
       <img src="${esc(resolveCardImage(card.imageKey))}" alt="${esc(card.name)}" loading="eager" draggable="false" />
       ${badgesHtml}
       ${
@@ -4244,8 +5845,8 @@ function renderSpeciesChips(player, winTarget) {
           const info = SPECIES_INFO[spId];
           const complete = count >= winTarget;
           return `
-            <span class="species-chip" style="${complete ? `border-color:${info.accent};background:rgba(52,211,153,0.16);` : ''}">
-              <span class="species-dot" style="background:${info.accent};"></span>
+            <span class="species-chip" style="${complete ? `border-color:${info.accent};background:rgba(52,211,153,0.22);` : ''}">
+              <span class="species-dot" style="background:${info.accent};color:${info.accent};"></span>
               ${esc(info.shortName)} ${count}/${winTarget}
             </span>
           `;
@@ -4253,6 +5854,43 @@ function renderSpeciesChips(player, winTarget) {
         .join('')}
     </div>
   `;
+}
+
+function renderTutorialCoach(s) {
+  const coachEl = document.getElementById('tutorial-coach');
+  const guidance = getTutorialGuidance(s);
+  if (!guidance) {
+    coachEl.hidden = true;
+    coachEl.innerHTML = '';
+    return null;
+  }
+
+  coachEl.hidden = false;
+  const dotsHtml = Array.from({ length: guidance.totalSteps }, (_, idx) => {
+    const n = idx + 1;
+    const cls = n < guidance.step ? 'done' : n === guidance.step ? 'active' : '';
+    return `<span class="tutorial-dot ${cls}"></span>`;
+  }).join('');
+
+  coachEl.innerHTML = `
+    <div class="tutorial-coach-main">
+      <div class="tutorial-step-row">
+        <span class="tutorial-pill">🎓 Mission Academy · ${guidance.step}/${guidance.totalSteps}</span>
+        <span class="tutorial-dots" aria-hidden="true">${dotsHtml}</span>
+      </div>
+      <div class="tutorial-title">${esc(guidance.title)}</div>
+      <div class="tutorial-body">${esc(guidance.body)}</div>
+    </div>
+    <button type="button" class="btn btn-secondary" id="btn-exit-tutorial" style="min-height:34px;padding:0 12px;font-size:12px;">Exit Tutorial</button>
+  `;
+
+  document.getElementById('btn-exit-tutorial').onclick = () => {
+    sfx.select();
+    renderSetupDialog();
+    openDialog('setup-dialog');
+  };
+
+  return guidance;
 }
 
 function renderOpponents(s) {
@@ -4267,11 +5905,10 @@ function renderOpponents(s) {
       const prog = getBestSpeciesProgress(opp);
       const isThreat = prog.count >= winTarget - 1 && (opp.planetSpaceships.length > 0 || prog.count >= winTarget);
 
-      // Check if this opponent has any valid board targets right now
       let hasTargets = false;
       const alienHtml = opp.planetAliens
         .map((c) => {
-          const targetable = isValidBoardTarget(choice, opp.index, 'alien', c.uid);
+          const targetable = isValidBoardTarget(choice, opp.index, 'alien');
           if (targetable) hasTargets = true;
           return renderCardElement({
             card: c,
@@ -4284,7 +5921,7 @@ function renderOpponents(s) {
 
       const shipHtml = opp.planetSpaceships
         .map((entry) => {
-          const targetable = isValidBoardTarget(choice, opp.index, 'spaceship', entry.card.uid);
+          const targetable = isValidBoardTarget(choice, opp.index, 'spaceship');
           if (targetable) hasTargets = true;
           const badge = `<span class="card-badge ship-timer ${entry.turnsRemaining === 1 ? 'last-turn' : ''}">${entry.turnsRemaining}t</span>`;
           return renderCardElement({
@@ -4300,7 +5937,7 @@ function renderOpponents(s) {
       const hasCardsOnPlanet = opp.planetAliens.length > 0 || opp.planetSpaceships.length > 0;
 
       return `
-        <section class="opponent-tray ${isTurn ? 'active-turn' : ''} ${hasTargets ? 'has-targets' : ''}" aria-label="${esc(opp.name)} Planet">
+        <section class="opponent-tray ${isTurn ? 'active-turn' : ''} ${hasTargets ? 'has-targets' : ''}" data-opponent-idx="${opp.index}" aria-label="${esc(opp.name)} Planet">
           <div class="tray-header">
             <div class="player-identity">
               <div class="avatar-badge" style="background:${opp.color};">${esc(opp.badge)}</div>
@@ -4332,16 +5969,16 @@ function renderOpponents(s) {
     .join('');
 }
 
-function renderCenterTable(s) {
+function renderCenterTable(s, guidance) {
   const me = s.players[0];
   const activePlayer = s.players[s.currentPlayerIndex];
   const isMyTurn = activePlayer.isHuman && s.phase !== 'GAME_OVER';
   const canDrawNow = isMyTurn && s.phase === 'DRAW';
   const myWinReady = isMyTurn && s.phase === 'ACTION' && Boolean(checkPlayerWin(me, s.config.winTarget));
 
-  // Draw Pile
   const drawBtn = document.getElementById('draw-pile-btn');
   drawBtn.classList.toggle('can-draw', canDrawNow);
+  drawBtn.classList.toggle('tutorial-highlight', Boolean(canDrawNow && guidance?.highlightSelector === '#footer-draw-btn'));
   drawBtn.classList.toggle('deck-stack', s.deck.length > 1);
   drawBtn.disabled = !canDrawNow;
   drawBtn.innerHTML =
@@ -4352,14 +5989,12 @@ function renderCenterTable(s) {
   const drawLabel = document.getElementById('draw-pile-label');
   drawLabel.textContent = canDrawNow && me.stashedCards.length > 0 ? 'Claim Stash' : canDrawNow ? 'Tap to Draw' : 'Draw Pile';
 
-  // Discard Pile
   const discardBtn = document.getElementById('discard-pile-btn');
   const topDiscard = s.discard[s.discard.length - 1];
   discardBtn.innerHTML = topDiscard
     ? `<img src="${esc(resolveCardImage(topDiscard.imageKey))}" alt="Discard Pile top: ${esc(topDiscard.name)}" /><span class="pile-count">${s.discard.length}</span>`
     : `<div class="pile-empty-slot">Discard<br/>Pile</div><span class="pile-count">0</span>`;
 
-  // Phase & turn-limit badges
   const phaseRow = document.getElementById('phase-badge-row');
   let phaseLabel = '';
   let phaseClass = '';
@@ -4396,7 +6031,6 @@ function renderCenterTable(s) {
 
   phaseRow.innerHTML = `<span class="phase-pill ${phaseClass}">${esc(phaseLabel)}</span>${limitsHtml}`;
 
-  // Spotlight feed
   const feedEl = document.getElementById('spotlight-feed');
   const ev = s.lastEvent;
   if (ev) {
@@ -4406,7 +6040,6 @@ function renderCenterTable(s) {
     feedEl.innerHTML = `${thumb}<div class="spotlight-msg">${esc(ev.text)}</div>`;
   }
 
-  // Targeting Banner
   const banner = document.getElementById('targeting-banner');
   const choice = s.pendingChoice;
   if (choice && s.players[choice.playerIndex]?.isHuman && (isBoardTargetingChoice(choice) || isHandDiscardChoice(choice))) {
@@ -4488,12 +6121,11 @@ function renderMyPlanet(s) {
     return;
   }
 
-  // Group aliens by species for crystal-clear reading
   const sortedAliens = [...me.planetAliens].sort((a, b) => a.speciesId.localeCompare(b.speciesId));
 
   const shipsHtml = me.planetSpaceships
     .map((entry) => {
-      const targetable = isValidBoardTarget(choice, 0, 'spaceship', entry.card.uid);
+      const targetable = isValidBoardTarget(choice, 0, 'spaceship');
       const badge = `<span class="card-badge ship-timer ${entry.turnsRemaining === 1 ? 'last-turn' : ''}">${entry.turnsRemaining}t left</span>`;
       return renderCardElement({
         card: entry.card,
@@ -4507,7 +6139,7 @@ function renderMyPlanet(s) {
 
   const aliensHtml = sortedAliens
     .map((c) => {
-      const targetable = isValidBoardTarget(choice, 0, 'alien', c.uid);
+      const targetable = isValidBoardTarget(choice, 0, 'alien');
       return renderCardElement({
         card: c,
         sizeClass: 'planet-card',
@@ -4531,32 +6163,27 @@ function renderMyPlanet(s) {
   `;
 }
 
-function renderHandDock(s) {
+function renderHandDock(s, guidance) {
   const me = s.players[0];
   const isMyTurn = s.currentPlayerIndex === 0 && s.phase !== 'GAME_OVER';
   const choice = s.pendingChoice;
   const discardingMode = Boolean(choice && s.players[choice.playerIndex]?.isHuman && isHandDiscardChoice(choice));
 
-  // Clear stale selection if card left hand
   if (app.selectedHandUid && !me.hand.some((c) => c.uid === app.selectedHandUid)) {
     app.selectedHandUid = null;
   }
 
-  // Hand count header
   const countEl = document.getElementById('hand-count-label');
   countEl.innerHTML = `Your Hand (${me.hand.length}/5)${
     me.hand.length > 5 ? ` <span class="hand-limit-warn">Discard ${me.hand.length - 5} at End Turn</span>` : ''
   }`;
 
-  // Action bar buttons
   const actionBar = document.getElementById('primary-action-bar');
   const winReady = isMyTurn && s.phase === 'ACTION' && Boolean(checkPlayerWin(me, s.config.winTarget));
 
   if (s.phase === 'GAME_OVER') {
-    actionBar.innerHTML = `
-      <button type="button" class="btn btn-primary" id="footer-play-again-btn">Play Again</button>
-    `;
-    document.getElementById('footer-play-again-btn').onclick = () => startNewGame();
+    actionBar.innerHTML = `<button type="button" class="btn btn-primary" id="footer-play-again-btn">🚀 Play Again</button>`;
+    document.getElementById('footer-play-again-btn').onclick = () => startNewGame(app.setupConfig, false);
   } else if (discardingMode) {
     const required =
       choice.type === 'END_TURN_DISCARD'
@@ -4571,7 +6198,8 @@ function renderHandDock(s) {
     document.getElementById('footer-discard-btn').onclick = handleConfirmDiscard;
   } else if (isMyTurn && s.phase === 'DRAW') {
     const label = me.stashedCards.length > 0 ? `Claim ${me.stashedCards.length} Stashed Card${me.stashedCards.length > 1 ? 's' : ''}` : 'Draw Card';
-    actionBar.innerHTML = `<button type="button" class="btn btn-primary" id="footer-draw-btn">${esc(label)}</button>`;
+    const tutCls = guidance?.highlightSelector === '#footer-draw-btn' ? 'tutorial-highlight' : '';
+    actionBar.innerHTML = `<button type="button" class="btn btn-primary ${tutCls}" id="footer-draw-btn">${esc(label)}</button>`;
     document.getElementById('footer-draw-btn').onclick = handleHumanDraw;
   } else if (isMyTurn && s.phase === 'ACTION') {
     const endLabel = winReady
@@ -4579,21 +6207,22 @@ function renderHandDock(s) {
       : me.hand.length > 5
       ? `End Turn (Discard ${me.hand.length - 5})`
       : 'End Turn';
+    const tutCls = guidance?.highlightSelector === '#footer-end-btn' ? 'tutorial-highlight' : '';
     actionBar.innerHTML = `
-      <button type="button" class="btn ${winReady ? 'btn-success' : 'btn-primary'}" id="footer-end-btn">${esc(endLabel)}</button>
+      <button type="button" class="btn ${winReady ? 'btn-success' : 'btn-primary'} ${tutCls}" id="footer-end-btn">${esc(endLabel)}</button>
     `;
     document.getElementById('footer-end-btn').onclick = handleHumanEndTurn;
   } else if (isMyTurn && s.phase === 'RESOLVING_CHOICE') {
-    actionBar.innerHTML = `<span class="stat-pill turn-pill">Resolve active card effect above</span>`;
+    actionBar.innerHTML = `<span class="stat-pill turn-pill">Resolve active card effect</span>`;
   } else {
-    actionBar.innerHTML = `<span class="stat-pill">Waiting for ${esc(s.players[s.currentPlayerIndex].name)}…</span>`;
+    actionBar.innerHTML = `<span class="stat-pill">Watching ${esc(s.players[s.currentPlayerIndex].name)}…</span>`;
   }
 
-  // Selected card action strip (tactile, zero-misplay mobile & desktop card play bar)
   const selectedBar = document.getElementById('selected-card-bar');
   const selectedCard = !discardingMode && app.selectedHandUid ? me.hand.find((c) => c.uid === app.selectedHandUid) : null;
   if (selectedCard) {
     const check = canPlayCard(s, 0, selectedCard.uid);
+    const tutPlay = guidance?.highlightCardUid === selectedCard.uid && check.playable;
     selectedBar.hidden = false;
     selectedBar.innerHTML = `
       <div class="selected-card-info">
@@ -4603,7 +6232,7 @@ function renderHandDock(s) {
       </div>
       <div class="action-bar">
         <button type="button" class="btn btn-secondary" id="inspect-selected-btn">Inspect</button>
-        <button type="button" class="btn btn-success" id="play-selected-btn" ${check.playable ? '' : 'disabled'}>Play Card</button>
+        <button type="button" class="btn btn-success ${tutPlay ? 'tutorial-highlight' : ''}" id="play-selected-btn" ${check.playable ? '' : 'disabled'}>Play Card</button>
       </div>
     `;
     document.getElementById('inspect-selected-btn').onclick = () => openCardZoom(selectedCard);
@@ -4613,24 +6242,32 @@ function renderHandDock(s) {
     selectedBar.innerHTML = '';
   }
 
-  // Hand cards strip
   const strip = document.getElementById('hand-cards-strip');
   if (me.hand.length === 0) {
     strip.innerHTML = `<span class="planet-empty">Your hand is empty.</span>`;
     return;
   }
 
+  const total = me.hand.length;
+  const mid = (total - 1) / 2;
+
   strip.innerHTML = me.hand
-    .map((c) => {
+    .map((c, idx) => {
       const check = canPlayCard(s, 0, c.uid);
       const isSelected = !discardingMode && app.selectedHandUid === c.uid;
       const isDiscardPicked = discardingMode && app.discardSelectedUids.has(c.uid);
+      const isTutTarget = !discardingMode && guidance?.highlightCardUid === c.uid && !isSelected;
+
+      // Subtle tactile fan curvature on desktop
+      const offset = idx - mid;
+      const fanAngle = total <= 1 ? 0 : Math.max(-6, Math.min(6, offset * 1.9));
+      const fanDrop = Math.min(10, Math.abs(offset) * 2.2);
 
       let extra = '';
       if (discardingMode) {
         extra = isDiscardPicked ? 'discard-selected' : 'playable';
       } else {
-        extra = `${check.playable ? 'playable' : 'unplayable'} ${isSelected ? 'selected' : ''}`;
+        extra = `${check.playable ? 'playable' : 'unplayable'} ${isSelected ? 'selected' : ''} ${isTutTarget ? 'tutorial-highlight' : ''}`;
       }
 
       let badges = '';
@@ -4646,6 +6283,7 @@ function renderHandDock(s) {
         extraClasses: extra,
         badgesHtml: badges,
         dataAttrs: `data-hand-uid="${esc(c.uid)}"`,
+        styleAttr: `--fan-angle:${fanAngle.toFixed(1)}deg;--fan-drop:${fanDrop.toFixed(1)}px;`,
         showZoom: true,
       });
     })
@@ -4653,12 +6291,34 @@ function renderHandDock(s) {
 }
 
 function renderHeader(s) {
-  document.getElementById('header-turn-label').textContent = `Turn ${s.turnNumber}`;
+  document.getElementById('header-turn-label').textContent = s.isTutorial ? `Academy · Turn ${s.turnNumber}` : `Turn ${s.turnNumber}`;
   document.getElementById('header-goal-label').textContent = `Goal: ${s.config.winTarget}× Species + Ship`;
+
+  const profile = loadProfile();
+  const rank = getRankInfo(profile.xp);
+  const rankPill = document.getElementById('header-rank-pill');
+  if (rankPill) {
+    rankPill.textContent = `${rank.current.icon} ${rank.current.title}${profile.currentStreak >= 2 ? ` · 🔥${profile.currentStreak}` : ''}`;
+  }
+
+  const speedBtn = document.getElementById('btn-speed');
   document.getElementById('speed-btn-label').textContent = getSpeed().label;
+  if (speedBtn) speedBtn.title = `AI Speed: ${getSpeed().name} (${getSpeed().label}) — Click to cycle`;
+
+  const musicBtn = document.getElementById('btn-music');
+  const musicEl = document.getElementById('music-btn-icon');
+  const musicOn = isMusicEnabled();
+  musicBtn.classList.toggle('muted', !musicOn);
+  musicEl.innerHTML = musicOn
+    ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#67e8f9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>'
+    : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fb7185" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><line x1="2" y1="2" x2="22" y2="22"/></svg>';
+
+  const soundBtn = document.getElementById('btn-sound');
   const soundEl = document.getElementById('sound-btn-icon');
-  soundEl.innerHTML = isSoundEnabled()
-    ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>'
+  const sfxOn = isSoundEnabled();
+  soundBtn.classList.toggle('muted', !sfxOn);
+  soundEl.innerHTML = sfxOn
+    ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fef08a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>'
     : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fb7185" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
 }
 
@@ -4666,10 +6326,11 @@ function render() {
   const s = app.state;
   if (!s) return;
   renderHeader(s);
+  const guidance = renderTutorialCoach(s);
   renderOpponents(s);
-  renderCenterTable(s);
+  renderCenterTable(s, guidance);
   renderMyPlanet(s);
-  renderHandDock(s);
+  renderHandDock(s, guidance);
   openChoiceModalIfNeeded();
   openVictoryModalIfNeeded();
 }
@@ -4678,20 +6339,27 @@ function render() {
    EVENT WIRING & INITIALIZATION
    ========================================================= */
 function wireEvents() {
+  // Unlock Web Audio + cosmic background music gracefully on first user gesture
+  const firstGestureUnlock = () => {
+    unlockAudioOnGesture();
+    window.removeEventListener('pointerdown', firstGestureUnlock);
+    window.removeEventListener('keydown', firstGestureUnlock);
+  };
+  window.addEventListener('pointerdown', firstGestureUnlock, { passive: true });
+  window.addEventListener('keydown', firstGestureUnlock, { passive: true });
+
   // Light-dismiss backdrop clicks on non-mandatory dialogs
   for (const id of ['zoom-dialog', 'discard-dialog', 'rules-dialog', 'log-dialog', 'victory-dialog', 'setup-dialog']) {
     const dlg = document.getElementById(id);
     if (!dlg) continue;
     dlg.addEventListener('click', (ev) => {
       if (ev.target === dlg) {
-        // Don't dismiss setup if no game started yet
         if (id === 'setup-dialog' && !app.state) return;
         dlg.close();
       }
     });
   }
 
-  // Close buttons inside dialogs
   document.querySelectorAll('[data-close-dialog]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const id = btn.dataset.closeDialog;
@@ -4708,6 +6376,10 @@ function wireEvents() {
   });
   document.getElementById('btn-rules').addEventListener('click', openRulesModal);
   document.getElementById('btn-log').addEventListener('click', openLogModal);
+  document.getElementById('btn-tutorial').addEventListener('click', () => {
+    sfx.playSpaceship();
+    startNewGame(app.setupConfig, true);
+  });
   document.getElementById('btn-new-game').addEventListener('click', () => {
     renderSetupDialog();
     openDialog('setup-dialog');
@@ -4717,13 +6389,18 @@ function wireEvents() {
     sfx.select();
     if (app.state) renderHeader(app.state);
   });
+  document.getElementById('btn-music').addEventListener('click', () => {
+    setMusicEnabled(!isMusicEnabled());
+    sfx.select();
+    if (app.state) renderHeader(app.state);
+  });
   document.getElementById('btn-sound').addEventListener('click', () => {
     setSoundEnabled(!isSoundEnabled());
     if (isSoundEnabled()) sfx.select();
     if (app.state) renderHeader(app.state);
   });
 
-  // Setup segmented controls
+  // Setup controls
   document.querySelectorAll('[data-setup-group]').forEach((group) => {
     group.addEventListener('click', (ev) => {
       const btn = ev.target.closest('.seg-btn');
@@ -4738,21 +6415,28 @@ function wireEvents() {
 
   document.getElementById('btn-launch-game').addEventListener('click', () => {
     sfx.playSpaceship();
-    startNewGame(app.setupConfig);
+    startNewGame(app.setupConfig, false);
+  });
+  document.getElementById('btn-start-tutorial').addEventListener('click', () => {
+    sfx.playSpaceship();
+    startNewGame(app.setupConfig, true);
   });
   document.getElementById('btn-setup-rules').addEventListener('click', openRulesModal);
 
   // Victory buttons
-  document.getElementById('btn-victory-rematch').addEventListener('click', () => startNewGame(app.setupConfig));
+  document.getElementById('btn-victory-rematch').addEventListener('click', () => startNewGame(app.setupConfig, false));
   document.getElementById('btn-victory-setup').addEventListener('click', () => {
     closeDialog('victory-dialog');
     renderSetupDialog();
     openDialog('setup-dialog');
   });
 
-  // Delegated clicks on Hand cards
+  // Hand interactions + 3D tilt physics
   const handStrip = document.getElementById('hand-cards-strip');
+  bindHandCardTilt(handStrip);
+
   handStrip.addEventListener('click', (ev) => {
+    unlockAudioOnGesture();
     const zoomBtn = ev.target.closest('[data-zoom-uid]');
     if (zoomBtn) {
       ev.stopPropagation();
@@ -4766,7 +6450,6 @@ function wireEvents() {
     const uid = cardEl.dataset.handUid;
     const choice = app.state.pendingChoice;
 
-    // Discard selection mode
     if (choice && app.state.players[choice.playerIndex]?.isHuman && isHandDiscardChoice(choice)) {
       const required =
         choice.type === 'END_TURN_DISCARD'
@@ -4785,13 +6468,11 @@ function wireEvents() {
       return;
     }
 
-    // Normal hand selection toggle
     app.selectedHandUid = app.selectedHandUid === uid ? null : uid;
     sfx.select();
     render();
   });
 
-  // Double-click quick play on desktop
   handStrip.addEventListener('dblclick', (ev) => {
     const cardEl = ev.target.closest('[data-hand-uid]');
     if (!cardEl || !app.state) return;
@@ -4801,9 +6482,10 @@ function wireEvents() {
     }
   });
 
-  // Delegated clicks on Tabletop Planet cards (Targeting OR Card Zoom)
+  // Tabletop Planet cards (Targeting OR Card Zoom)
   const arena = document.getElementById('table-arena');
   arena.addEventListener('click', (ev) => {
+    unlockAudioOnGesture();
     const cardEl = ev.target.closest('[data-board-card]');
     if (!cardEl || !app.state) return;
     const pIdx = Number(cardEl.dataset.playerIdx);
@@ -4811,13 +6493,12 @@ function wireEvents() {
     const uid = cardEl.dataset.cardUid;
 
     const choice = app.state.pendingChoice;
-    if (choice && isValidBoardTarget(choice, pIdx, zone, uid)) {
+    if (choice && isValidBoardTarget(choice, pIdx, zone)) {
       sfx.select();
       handleBoardTargetClick(pIdx, zone, uid);
       return;
     }
 
-    // Otherwise open Card Zoom inspector
     const player = app.state.players[pIdx];
     let card = null;
     let note = '';
@@ -4825,19 +6506,18 @@ function wireEvents() {
       const entry = player.planetSpaceships.find((x) => x.card.uid === uid);
       if (entry) {
         card = entry.card;
-        note = `On ${player.name}'s Planet — ${entry.turnsRemaining} turn${entry.turnsRemaining === 1 ? '' : 's'} remaining before discard.`;
+        note = `On ${player.isHuman ? 'your' : `${player.name}'s`} Planet — ${entry.turnsRemaining} turn${entry.turnsRemaining === 1 ? '' : 's'} remaining before discard.`;
       }
     } else {
       card = player.planetAliens.find((x) => x.uid === uid);
       if (card) {
         const count = getSpeciesCounts(player)[card.speciesId] || 1;
-        note = `On ${player.name}'s Planet (${count}/${app.state.config.winTarget} ${card.name}).`;
+        note = `On ${player.isHuman ? 'your' : `${player.name}'s`} Planet (${count}/${app.state.config.winTarget} ${card.name}).`;
       }
     }
     if (card) openCardZoom(card, note);
   });
 
-  // Keyboard support for Space/Enter on focused cards
   document.addEventListener('keydown', (ev) => {
     if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.classList?.contains('game-card')) {
       ev.preventDefault();
@@ -4848,7 +6528,6 @@ function wireEvents() {
 
 function boot() {
   wireEvents();
-  // Initialize a background game so the tabletop looks rich immediately, and show Setup modal
   app.state = createGame(app.setupConfig);
   render();
   renderSetupDialog();
