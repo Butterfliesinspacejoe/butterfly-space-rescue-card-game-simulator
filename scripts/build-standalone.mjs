@@ -60,6 +60,7 @@ new vm.Script(standaloneJs, { filename: 'standalone.inline.js' });
 const htmlTemplate = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
 const coverSrc = assetsMap.cover || '';
 const standaloneHtml = htmlTemplate
+  .replace(/^\s*<link rel="manifest" href="manifest\.webmanifest" \/>\r?\n/m, '')
   .replace(/<link rel="stylesheet" href="styles\.css[^"]*" \/>/, () => `<style>\n${css}\n</style>`)
   .replace(/<script[^>]*src="(?:app\.bundle\.js|src\/ui\.js)[^"]*"[^>]*><\/script>/, () => `<script>\n${standaloneJs}\n</script>`)
   .replace('src="assets/cards/cover.webp"', () => `src="${coverSrc}"`);

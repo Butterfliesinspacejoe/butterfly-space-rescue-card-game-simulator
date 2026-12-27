@@ -1,0 +1,19 @@
+{
+  "name": "Butterfly Space Rescue",
+  "short_name": "Butterfly Rescue",
+  "description": "Play the official Butterfly Space Rescue card game on phone or computer against automated AI opponents.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0e2147",
+  "theme_color": "#0e2147",
+  "icons": [
+    {
+      "src": "assets/cards/cover.webp",
+      "sizes": "420x582",
+      "type": "image/webp",
+      "purpose": "any"
+    }
+  ]
+}

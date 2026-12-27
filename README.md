@@ -15,9 +15,16 @@ A vibrant, responsive **phone & computer** digital simulator for the **Butterfly
 - **Spring-Physics Card Movement & Bright Nebula UI**:
   - Real parabolic flying-card animations with 3D card-flip, velocity banking, arrival spring bounce, desktop 3D cursor-tilt hand fan, and victory confetti.
 - **Readable Automated Opponent AI**:
-  - Play against 1–4 automated cosmic explorers (*Captain Nova*, *Commander Orion*, *Pilot Lyra*, *Scout Vega*) in **Casual** or **Tactical** mode with relaxed default pacing (`1×` / `2×` / `3×`) and live **AI Move Callout** cards.
+  - Play against 1–4 automated cosmic explorers (*Captain Nova*, *Commander Orion*, *Pilot Lyra*, *Scout Vega*) in **Casual** or **Tactical** mode with relaxed default pacing (`1×` / `2×` / `3×`) and an unobstructed inline **Action Spotlight**.
 - **Career Progression & Retention**:
   - Persistent Explorer Ranks (*Star Cadet* → *Butterfly Legend*), XP progression bar, Win Streaks, Fastest Win tracking, and 8 unlockable Mission Badges.
+
+## Play Online (Free GitHub Pages Web App)
+
+Play directly on any phone or computer at:
+**https://butterfliesinspacejoe.github.io/butterfly-space-rescue-card-game-simulator/**
+
+On mobile (iOS Safari or Android Chrome), tap **Share / Menu → Add to Home Screen** to install it like a standalone app.
 
 ## How to Play Locally
 
@@ -27,10 +34,6 @@ npm start
 ```
 
 Or open `dist/butterfly-space-rescue-standalone.html` directly in any phone or desktop browser with no server required!
-
-## GitHub Pages
-
-Enable **Settings → Pages**, choose branch `initial-simulator` and folder `/ (root)`, and save to play live on any phone or computer.
 
 ## Running Tests & Building Standalone Bundle
 
