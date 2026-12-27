@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import vm from 'node:vm';
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 const distDir = path.join(rootDir, 'dist');
@@ -44,18 +46,23 @@ const appBundleJs = [
   '})();',
 ].join('\n\n');
 
+// Verify compiled bundle parses cleanly with zero syntax or duplicate-declaration errors
+new vm.Script(appBundleJs, { filename: 'app.bundle.js' });
+
 // Write app.bundle.js for index.html (eliminates ES-module partial-cache mismatches!)
 const appBundlePath = path.join(rootDir, 'app.bundle.js');
 fs.writeFileSync(appBundlePath, appBundleJs, 'utf8');
 
 // Build fully offline standalone single-file HTML (with embedded WebP data URIs)
 const standaloneJs = `window.__BSR_ASSETS__ = ${JSON.stringify(assetsMap)};\n\n${appBundleJs}`;
+new vm.Script(standaloneJs, { filename: 'standalone.inline.js' });
 
 const htmlTemplate = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+const coverSrc = assetsMap.cover || '';
 const standaloneHtml = htmlTemplate
   .replace(/<link rel="stylesheet" href="styles\.css[^"]*" \/>/, () => `<style>\n${css}\n</style>`)
   .replace(/<script[^>]*src="(?:app\.bundle\.js|src\/ui\.js)[^"]*"[^>]*><\/script>/, () => `<script>\n${standaloneJs}\n</script>`)
-  .replace('src="assets/cards/cover.webp"', () => 'src=""');
+  .replace('src="assets/cards/cover.webp"', () => `src="${coverSrc}"`);
 
 const outPath = path.join(distDir, 'butterfly-space-rescue-standalone.html');
 fs.writeFileSync(outPath, standaloneHtml, 'utf8');

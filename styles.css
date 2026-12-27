@@ -43,21 +43,18 @@
   box-sizing: border-box;
 }
 
-html, body {
+html {
   margin: 0;
   padding: 0;
-  height: 100%;
+  min-height: 100%;
   background: var(--bg-deep);
-  color: var(--text-primary);
-  font-family: var(--font-sans);
-  font-size: 14px;
-  line-height: 1.45;
-  -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
-  touch-action: manipulation;
 }
 
 body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
   background-color: #0e2147;
   background-image:
     radial-gradient(ellipse 68% 48% at 12% 4%, rgba(34, 211, 238, 0.28), transparent 60%),
@@ -65,7 +62,14 @@ body {
     radial-gradient(ellipse 52% 42% at 76% 62%, rgba(244, 114, 182, 0.16), transparent 60%),
     radial-gradient(ellipse 84% 55% at 44% 100%, rgba(45, 212, 191, 0.22), transparent 65%),
     linear-gradient(165deg, #10244e 0%, #173468 48%, #0e2046 100%);
-  min-height: 100vh;
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  overflow-x: clip;
+  touch-action: manipulation;
 }
 
 /* Luminous cosmic starlight layer */
@@ -129,6 +133,7 @@ button:disabled {
 .app-shell {
   position: relative;
   z-index: 1;
+  min-height: 100vh;
   min-height: 100dvh;
   width: 100%;
   max-width: 1440px;
@@ -1074,7 +1079,7 @@ button:disabled {
   display: flex;
   align-items: center;
   gap: 12px;
-  max-width: min(460px, calc(100vw - 24px));
+  width: min(460px, calc(100vw - 24px));
   padding: 10px 14px;
   border-radius: 16px;
   background: linear-gradient(135deg, rgba(19, 42, 86, 0.96), rgba(14, 30, 64, 0.96));
@@ -1323,6 +1328,7 @@ dialog.game-dialog {
   background: linear-gradient(180deg, #163062 0%, #10244a 100%);
   color: var(--text-primary);
   width: min(670px, calc(100vw - 24px));
+  max-height: min(90vh, 790px);
   max-height: min(90dvh, 790px);
   box-shadow: 0 24px 64px rgba(2, 8, 24, 0.78), 0 0 36px rgba(34, 211, 238, 0.16);
   overflow: hidden;
@@ -1345,11 +1351,13 @@ dialog.game-dialog.dialog-open-fallback {
   transform: translate(-50%, -50%);
   z-index: 200;
   display: block;
+  box-shadow: 0 24px 64px rgba(2, 8, 24, 0.84), 0 0 0 100vmax rgba(6, 14, 34, 0.72);
 }
 
 .dialog-inner {
   display: flex;
   flex-direction: column;
+  max-height: min(90vh, 790px);
   max-height: min(90dvh, 790px);
 }
 
@@ -1361,6 +1369,7 @@ dialog.game-dialog.dialog-open-fallback {
   padding: 13px 18px;
   border-bottom: 1px solid var(--border-subtle);
   background: rgba(24, 52, 104, 0.92);
+  flex-shrink: 0;
 }
 
 .dialog-title {
@@ -1374,6 +1383,8 @@ dialog.game-dialog.dialog-open-fallback {
 .dialog-body {
   padding: 16px 18px;
   overflow-y: auto;
+  flex: 1 1 auto;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -1388,6 +1399,7 @@ dialog.game-dialog.dialog-open-fallback {
   padding: 12px 18px;
   border-top: 1px solid var(--border-subtle);
   background: rgba(14, 32, 68, 0.92);
+  flex-shrink: 0;
 }
 
 /* --- Setup Modal + Profile Banner + Quick Presets --- */

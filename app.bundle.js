@@ -2628,11 +2628,11 @@ const app = {
 
 function esc(str) {
   return String(str)
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 function getSpeed() {
@@ -4049,7 +4049,21 @@ function wireEvents() {
     dlg.addEventListener('click', (ev) => {
       if (ev.target === dlg) {
         if (id === 'setup-dialog' && !app.state) return;
-        dlg.close();
+        closeDialog(id);
+      }
+    });
+  }
+
+  // Prevent Escape key from dismissing mandatory card-choice dialog and soft-locking the turn
+  const choiceDlg = document.getElementById('choice-dialog');
+  if (choiceDlg) {
+    choiceDlg.addEventListener('cancel', (ev) => {
+      const choice = app.state?.pendingChoice;
+      if (choice && !choice.optional) {
+        ev.preventDefault();
+      } else if (choice && choice.optional) {
+        ev.preventDefault();
+        handleSkipOptionalChoice();
       }
     });
   }
@@ -4227,11 +4241,12 @@ function boot() {
     render();
     renderSetupDialog();
     openDialog('setup-dialog');
+    if (typeof window !== 'undefined') window.__BSR_BOOTED__ = true;
   } catch (err) {
     console.error('Butterfly Space Rescue boot error:', err);
     const feed = document.getElementById('spotlight-feed');
     if (feed) {
-      feed.innerHTML = `<div style="color:#fecdd3;font-weight:700;">Boot error: ${esc(err?.message || String(err))} — please hard-refresh the page.</div>`;
+      feed.innerHTML = `<div style="color:#fecdd3;font-weight:700;">Boot error: ${esc(err?.message || String(err))} — please reload the page.</div>`;
     }
   }
 }
