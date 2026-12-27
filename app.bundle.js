@@ -1986,8 +1986,8 @@ function flyCard({
   toRect,
   faceDown = false,
   flipOnFlight = false,
-  duration = 560,
-  arcHeight = 68,
+  duration = 460,
+  arcHeight = 56,
   glowColor = null,
 }) {
   if (prefersReducedMotion() || !fromRect || !toRect) return;
@@ -1999,9 +1999,9 @@ function flyCard({
     el.style.setProperty('--flight-glow', glowColor);
   }
 
-  const startW = Math.max(54, Math.min(110, fromRect.w || 74));
+  const startW = Math.max(54, Math.min(104, fromRect.w || 72));
   const startH = startW * (482 / 340);
-  const endW = Math.max(54, Math.min(110, toRect.w || 74));
+  const endW = Math.max(54, Math.min(104, toRect.w || 72));
   const endH = endW * (482 / 340);
 
   const sx = fromRect.cx - startW / 2;
@@ -2011,28 +2011,26 @@ function flyCard({
 
   const dx = ex - sx;
   const dy = ey - sy;
-  const tiltDir = Math.max(-18, Math.min(18, dx * 0.045));
+  const tiltDir = Math.max(-14, Math.min(14, dx * 0.04));
 
   const frontSrc = resolveCardImage(imageKey || 'card-back');
   const backSrc = resolveCardImage('card-back');
 
   el.style.width = `${startW}px`;
   el.style.height = `${startH}px`;
-  el.innerHTML = `
-    <div class="flying-card-inner">
-      <img class="flying-card-face front" src="${faceDown ? backSrc : frontSrc}" alt="" />
-      ${flipOnFlight ? `<img class="flying-card-face back" src="${backSrc}" alt="" />` : ''}
-    </div>
-  `;
 
+  const img = document.createElement('img');
+  img.className = 'flying-card-face';
+  img.alt = '';
+  img.src = faceDown || flipOnFlight ? backSrc : frontSrc;
+  el.appendChild(img);
   layer.appendChild(el);
 
-  const inner = el.querySelector('.flying-card-inner');
   const startTime = performance.now();
+  let flippedToFront = !flipOnFlight || faceDown;
 
-  // Smooth spring-damped easeOutBack curve for tactile landing overshoot
   function easeOutQuint(t) {
-    return 1 - Math.pow(1 - t, 4.2);
+    return 1 - Math.pow(1 - t, 3.8);
   }
 
   function frame(now) {
@@ -2044,34 +2042,32 @@ function flyCard({
     const x = sx + dx * t;
     const y = sy + dy * t - lift;
 
-    // Scale smoothly from source size to destination size, popping slightly in mid-air
     const baseScale = 1 + ((endW / startW) - 1) * t;
-    const airPop = Math.sin(rawT * Math.PI) * 0.16;
+    const airPop = Math.sin(rawT * Math.PI) * 0.14;
     const scale = baseScale + airPop;
-
-    // Bank/rotate dynamically with horizontal travel velocity, settling softly to 0
     const bank = Math.sin(rawT * Math.PI) * tiltDir;
-    const pitch = Math.sin(rawT * Math.PI) * -10;
 
-    el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${scale.toFixed(3)}) rotateZ(${bank.toFixed(1)}deg)`;
-    if (flipOnFlight && inner) {
-      const flipDeg = Math.min(180, rawT * 215);
-      inner.style.transform = `perspective(700px) rotateX(${pitch.toFixed(1)}deg) rotateY(${(180 - flipDeg).toFixed(1)}deg)`;
-    } else if (inner) {
-      inner.style.transform = `perspective(700px) rotateX(${pitch.toFixed(1)}deg)`;
+    // Smooth 2D horizontal card-flip without buggy preserve-3d GPU artifacts
+    let flipScaleX = 1;
+    if (flipOnFlight && !faceDown) {
+      if (rawT < 0.45) {
+        flipScaleX = Math.max(0.06, 1 - rawT / 0.45);
+      } else {
+        if (!flippedToFront) {
+          img.src = frontSrc;
+          flippedToFront = true;
+        }
+        flipScaleX = Math.min(1, 0.06 + ((rawT - 0.45) / 0.45) * 0.94);
+      }
     }
 
-    // Dynamic ground shadow depth proportional to lift
-    const shadowBlur = 14 + Math.sin(rawT * Math.PI) * 24;
-    const shadowY = 8 + Math.sin(rawT * Math.PI) * 26;
-    el.style.filter = `drop-shadow(0 ${shadowY.toFixed(0)}px ${shadowBlur.toFixed(0)}px rgba(0,0,0,0.65))`;
+    el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${(scale * flipScaleX).toFixed(3)}, ${scale.toFixed(3)}) rotate(${bank.toFixed(1)}deg)`;
 
     if (rawT < 1) {
       requestAnimationFrame(frame);
     } else {
-      // Quick landing pulse fade
       el.style.opacity = '0';
-      setTimeout(() => el.remove(), 110);
+      setTimeout(() => el.remove(), 90);
     }
   }
 
@@ -2453,7 +2449,7 @@ function getTutorialGuidance(state) {
       step: 5,
       totalSteps: 7,
       title: 'Step 5: Watch Trainer Nova’s Turn',
-      body: 'Opponents follow the exact same rules: Draw 1 card, play up to 1 Alien + 1 Spaceship + any Hazards, then end turn. Watch the Move Callout to track their plays!',
+      body: 'Opponents follow the exact same rules: Draw 1 card, play up to 1 Alien + 1 Spaceship + any Hazards, then end turn. Follow their plays in the center Action Spotlight!',
       highlightSelector: '.opponent-tray.active-turn',
     };
   }
@@ -2618,12 +2614,11 @@ const app = {
   selectedHandUid: null,
   discardSelectedUids: new Set(),
   aiTimer: null,
-  calloutTimer: null,
-  badgeToastTimer: null,
   runToken: 0,
   victoryShown: false,
   lastMatchReward: null,
   activeModalChoiceId: null,
+  lastSpotlightEventId: null,
 };
 
 function esc(str) {
@@ -2645,62 +2640,6 @@ function cancelAiLoop() {
     clearTimeout(app.aiTimer);
     app.aiTimer = null;
   }
-}
-
-function hideAiCallout() {
-  const el = document.getElementById('ai-move-callout');
-  if (el) {
-    el.hidden = true;
-    el.innerHTML = '';
-  }
-  if (app.calloutTimer) {
-    clearTimeout(app.calloutTimer);
-    app.calloutTimer = null;
-  }
-}
-
-function showAiMoveCallout(actor, entry) {
-  if (!actor || actor.isHuman || !entry) return;
-  const el = document.getElementById('ai-move-callout');
-  if (!el) return;
-
-  el.className = `ai-move-callout kind-${entry.kind}`;
-  const artHtml = entry.cardImageKey
-    ? `<img class="ai-move-callout-art" src="${esc(resolveCardImage(entry.cardImageKey))}" alt="${esc(entry.cardName || '')}" />`
-    : `<div class="avatar-badge" style="background:${actor.color};width:38px;height:38px;font-size:13px;">${esc(actor.badge)}</div>`;
-
-  el.innerHTML = `
-    ${artHtml}
-    <div class="ai-move-callout-copy">
-      <span class="ai-move-callout-actor">${esc(actor.name)} · Turn ${entry.turn}</span>
-      <span class="ai-move-callout-text">${esc(entry.text)}</span>
-    </div>
-  `;
-  el.hidden = false;
-
-  if (app.calloutTimer) clearTimeout(app.calloutTimer);
-  const holdMs = Math.max(1350, getSpeed().ms + 450);
-  app.calloutTimer = setTimeout(() => {
-    el.hidden = true;
-  }, holdMs);
-}
-
-function showBadgeToast(badge) {
-  const el = document.getElementById('badge-toast');
-  if (!el || !badge) return;
-  sfx.badgeUnlock();
-  el.innerHTML = `
-    <span class="badge-toast-icon">${esc(badge.icon)}</span>
-    <div class="badge-toast-copy">
-      <strong>Badge Unlocked: ${esc(badge.name)}</strong>
-      <span>${esc(badge.desc)} (+50 XP)</span>
-    </div>
-  `;
-  el.hidden = false;
-  if (app.badgeToastTimer) clearTimeout(app.badgeToastTimer);
-  app.badgeToastTimer = setTimeout(() => {
-    el.hidden = true;
-  }, 4200);
 }
 
 /* =========================================================
@@ -2797,11 +2736,6 @@ function runWithPhysics(mutateFn) {
   if (app.state && app.state.log.length > prevLogLen) {
     const latest = app.state.log[app.state.log.length - 1];
     playSoundForEvent(latest);
-
-    // Show prominent AI Move Callout whenever an AI makes a meaningful move
-    if (latest.actorIndex !== null && latest.actorIndex > 0) {
-      showAiMoveCallout(app.state.players[latest.actorIndex], latest);
-    }
   }
 
   // Gentle chime when turn returns to the Human player
@@ -2849,7 +2783,6 @@ function playSoundForEvent(entry) {
 function startNewGame(config = app.setupConfig, tutorial = false) {
   unlockAudioOnGesture();
   cancelAiLoop();
-  hideAiCallout();
   if (!tutorial) {
     app.setupConfig = { ...app.setupConfig, ...config };
   }
@@ -2859,6 +2792,7 @@ function startNewGame(config = app.setupConfig, tutorial = false) {
   app.victoryShown = false;
   app.lastMatchReward = null;
   app.activeModalChoiceId = null;
+  app.lastSpotlightEventId = null;
 
   closeDialog('setup-dialog');
   closeDialog('choice-dialog');
@@ -2996,7 +2930,6 @@ function handleHumanDraw() {
   unlockAudioOnGesture();
   const s = app.state;
   if (!s || s.phase !== 'DRAW' || !s.players[s.currentPlayerIndex].isHuman) return;
-  hideAiCallout();
   app.selectedHandUid = null;
   runWithPhysics(() => performDrawStep(s));
 }
@@ -3369,7 +3302,6 @@ function openVictoryModalIfNeeded() {
   const s = app.state;
   if (!s || s.phase !== 'GAME_OVER' || app.victoryShown) return;
   app.victoryShown = true;
-  hideAiCallout();
 
   const winner = s.players[s.winnerIndex];
   const spInfo = SPECIES_INFO[s.winningSpecies];
@@ -3385,7 +3317,7 @@ function openVictoryModalIfNeeded() {
     launchVictoryConfetti();
   }
   if (reward.newlyUnlocked.length > 0) {
-    setTimeout(() => showBadgeToast(reward.newlyUnlocked[0]), 650);
+    setTimeout(() => sfx.badgeUnlock(), 650);
   }
 
   const body = document.getElementById('victory-dialog-body');
@@ -3728,10 +3660,21 @@ function renderCenterTable(s, guidance) {
   const feedEl = document.getElementById('spotlight-feed');
   const ev = s.lastEvent;
   if (ev) {
+    const actor = ev.actorIndex !== null && ev.actorIndex >= 0 ? s.players[ev.actorIndex] : null;
     const thumb = ev.cardImageKey
       ? `<img class="spotlight-thumb" src="${esc(resolveCardImage(ev.cardImageKey))}" alt="${esc(ev.cardName || '')}" />`
       : '';
-    feedEl.innerHTML = `${thumb}<div class="spotlight-msg">${esc(ev.text)}</div>`;
+    const actorPill = actor && !actor.isHuman
+      ? `<span class="spotlight-actor-pill" style="background:${actor.color};">${esc(actor.badge)}</span>`
+      : '';
+    feedEl.className = `spotlight-feed kind-${esc(ev.kind || 'system')}${actor && !actor.isHuman ? ' is-ai-move' : ''}`;
+    feedEl.innerHTML = `${thumb}${actorPill}<div class="spotlight-msg">${esc(ev.text)}</div>`;
+    if (app.lastSpotlightEventId !== ev.id) {
+      app.lastSpotlightEventId = ev.id;
+      feedEl.classList.remove('spotlight-pulse');
+      void feedEl.offsetWidth;
+      feedEl.classList.add('spotlight-pulse');
+    }
   }
 
   const banner = document.getElementById('targeting-banner');

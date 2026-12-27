@@ -6,7 +6,7 @@
   <meta name="description" content="Play Butterfly Space Rescue on phone or computer against automated AI opponents with interactive tutorial, cosmic music, card physics, and official rules." />
   <title>Butterfly Space Rescue — Card Game Simulator</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23163468'/%3E%3Cpath d='M16 16C12.7 9 5.6 6 3.3 9.6C1.6 12.2 4.4 16.2 9.1 17.5C5.3 19.3 4.8 23.7 8 25.3C10.9 26.8 14.3 23.3 16 18.9C17.7 23.3 21.1 26.8 24 25.3C27.2 23.7 26.7 19.3 22.9 17.5C27.6 16.2 30.4 12.2 28.7 9.6C26.4 6 19.3 9 16 16Z' fill='%2322d3ee' stroke='%23fef08a' stroke-width='1.5'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=5" />
 </head>
 <body>
   <div class="app-shell">
@@ -112,12 +112,6 @@
       <div class="hand-cards-strip" id="hand-cards-strip"></div>
     </footer>
   </div>
-
-  <!-- Live AI Move Callout Overlay -->
-  <div class="ai-move-callout" id="ai-move-callout" role="status" aria-live="polite" hidden></div>
-
-  <!-- Badge Unlock Toast -->
-  <div class="badge-toast" id="badge-toast" role="status" aria-live="polite" hidden></div>
 
   <!-- Setup / New Mission Dialog -->
   <dialog class="game-dialog" id="setup-dialog" aria-labelledby="setup-dialog-title">
@@ -289,6 +283,6 @@
       }
     });
   </script>
-  <script src="app.bundle.js?v=4" defer></script>
+  <script src="app.bundle.js?v=5" defer></script>
 </body>
 </html>

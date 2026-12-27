@@ -97,7 +97,7 @@ export function getTutorialGuidance(state) {
       step: 5,
       totalSteps: 7,
       title: 'Step 5: Watch Trainer Nova’s Turn',
-      body: 'Opponents follow the exact same rules: Draw 1 card, play up to 1 Alien + 1 Spaceship + any Hazards, then end turn. Watch the Move Callout to track their plays!',
+      body: 'Opponents follow the exact same rules: Draw 1 card, play up to 1 Alien + 1 Spaceship + any Hazards, then end turn. Follow their plays in the center Action Spotlight!',
       highlightSelector: '.opponent-tray.active-turn',
     };
   }
