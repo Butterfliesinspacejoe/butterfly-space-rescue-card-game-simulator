@@ -158,7 +158,8 @@ export function flyCard({
  */
 export function pulseArrivedCard(cardUid, kind = 'normal') {
   if (prefersReducedMotion() || !cardUid) return;
-  const el = document.querySelector(`[data-card-uid="${CSS.escape(cardUid)}"], [data-hand-uid="${CSS.escape(cardUid)}"]`);
+  const safeUid = typeof CSS !== 'undefined' && typeof CSS.escape === 'function' ? CSS.escape(cardUid) : String(cardUid).replace(/"/g, '\\"');
+  const el = document.querySelector(`[data-card-uid="${safeUid}"], [data-hand-uid="${safeUid}"]`);
   if (!el) return;
   el.classList.remove('card-just-landed', 'card-just-landed-hazard', 'card-just-landed-ship');
   void el.offsetWidth;

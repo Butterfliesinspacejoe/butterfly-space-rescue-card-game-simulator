@@ -65,7 +65,7 @@ body {
     radial-gradient(ellipse 52% 42% at 76% 62%, rgba(244, 114, 182, 0.16), transparent 60%),
     radial-gradient(ellipse 84% 55% at 44% 100%, rgba(45, 212, 191, 0.22), transparent 65%),
     linear-gradient(165deg, #10244e 0%, #173468 48%, #0e2046 100%);
-  background-attachment: fixed;
+  min-height: 100vh;
 }
 
 /* Luminous cosmic starlight layer */
@@ -1336,6 +1336,15 @@ dialog.game-dialog.wide {
 dialog.game-dialog::backdrop {
   background: rgba(6, 14, 34, 0.72);
   backdrop-filter: blur(7px);
+}
+
+dialog.game-dialog.dialog-open-fallback {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 200;
+  display: block;
 }
 
 .dialog-inner {

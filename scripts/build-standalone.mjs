@@ -7,7 +7,7 @@ const rootDir = path.resolve(__dirname, '..');
 const distDir = path.join(rootDir, 'dist');
 fs.mkdirSync(distDir, { recursive: true });
 
-// 1. Collect all WebP assets as data URIs
+// 1. Collect all WebP assets as data URIs for standalone build
 const cardsDir = path.join(rootDir, 'assets', 'cards');
 const assetsMap = {};
 for (const file of fs.readdirSync(cardsDir).sort()) {
@@ -17,7 +17,7 @@ for (const file of fs.readdirSync(cardsDir).sort()) {
   assetsMap[key] = `data:image/webp;base64,${b64}`;
 }
 
-// 2. Inline CSS + all ES modules cleanly in dependency order
+// 2. Concatenate all 8 ES modules into a single atomic, zero-cache-mismatch classic IIFE bundle
 const css = fs.readFileSync(path.join(rootDir, 'styles.css'), 'utf8');
 const moduleFiles = [
   'cards.js',
@@ -36,20 +36,29 @@ function stripModuleSyntax(src) {
     .replace(/^\s*export\s+(?=(?:const|let|var|function|class)\b)/gm, '');
 }
 
-const bundledJs = [
-  `window.__BSR_ASSETS__ = ${JSON.stringify(assetsMap)};`,
+const appBundleJs = [
+  '// Butterfly Space Rescue — Atomic App Bundle (compiled from src/*.js)',
   '(function () {',
-  ...moduleFiles.map((f) => stripModuleSyntax(fs.readFileSync(path.join(rootDir, 'src', f), 'utf8'))),
+  '"use strict";',
+  ...moduleFiles.map((f) => `// --- ${f} ---\n` + stripModuleSyntax(fs.readFileSync(path.join(rootDir, 'src', f), 'utf8'))),
   '})();',
 ].join('\n\n');
 
+// Write app.bundle.js for index.html (eliminates ES-module partial-cache mismatches!)
+const appBundlePath = path.join(rootDir, 'app.bundle.js');
+fs.writeFileSync(appBundlePath, appBundleJs, 'utf8');
+
+// Build fully offline standalone single-file HTML (with embedded WebP data URIs)
+const standaloneJs = `window.__BSR_ASSETS__ = ${JSON.stringify(assetsMap)};\n\n${appBundleJs}`;
+
 const htmlTemplate = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
 const standaloneHtml = htmlTemplate
-  .replace('<link rel="stylesheet" href="styles.css" />', `<style>\n${css}\n</style>`)
-  .replace('<script type="module" src="src/ui.js"></script>', `<script>\n${bundledJs}\n</script>`)
-  .replace('src="assets/cards/cover.webp"', 'src=""');
+  .replace(/<link rel="stylesheet" href="styles\.css[^"]*" \/>/, () => `<style>\n${css}\n</style>`)
+  .replace(/<script[^>]*src="(?:app\.bundle\.js|src\/ui\.js)[^"]*"[^>]*><\/script>/, () => `<script>\n${standaloneJs}\n</script>`)
+  .replace('src="assets/cards/cover.webp"', () => 'src=""');
 
 const outPath = path.join(distDir, 'butterfly-space-rescue-standalone.html');
 fs.writeFileSync(outPath, standaloneHtml, 'utf8');
-const sizeMb = (fs.statSync(outPath).size / (1024 * 1024)).toFixed(2);
-console.log(`Built standalone bundle: ${outPath} (${sizeMb} MB)`);
+
+console.log(`Built app bundle: ${appBundlePath} (${(fs.statSync(appBundlePath).size / 1024).toFixed(1)} KB)`);
+console.log(`Built standalone bundle: ${outPath} (${(fs.statSync(outPath).size / (1024 * 1024)).toFixed(2)} MB)`);

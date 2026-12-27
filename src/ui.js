@@ -303,15 +303,31 @@ function startNewGame(config = app.setupConfig, tutorial = false) {
 
 function openDialog(id) {
   const dlg = document.getElementById(id);
-  if (dlg && !dlg.open) {
-    dlg.showModal();
+  if (!dlg || dlg.open) return;
+  if (typeof dlg.showModal === 'function') {
+    try {
+      dlg.showModal();
+      return;
+    } catch {
+      // Fallback for restricted/legacy webviews
+    }
   }
+  dlg.setAttribute('open', '');
+  dlg.classList.add('dialog-open-fallback');
 }
 
 function closeDialog(id) {
   const dlg = document.getElementById(id);
-  if (dlg && dlg.open) {
-    dlg.close();
+  if (!dlg) return;
+  dlg.classList.remove('dialog-open-fallback');
+  if (dlg.open) {
+    if (typeof dlg.close === 'function') {
+      try {
+        dlg.close();
+        return;
+      } catch {}
+    }
+    dlg.removeAttribute('open');
   }
 }
 
@@ -1638,11 +1654,19 @@ function wireEvents() {
 }
 
 function boot() {
-  wireEvents();
-  app.state = createGame(app.setupConfig);
-  render();
-  renderSetupDialog();
-  openDialog('setup-dialog');
+  try {
+    wireEvents();
+    app.state = createGame(app.setupConfig);
+    render();
+    renderSetupDialog();
+    openDialog('setup-dialog');
+  } catch (err) {
+    console.error('Butterfly Space Rescue boot error:', err);
+    const feed = document.getElementById('spotlight-feed');
+    if (feed) {
+      feed.innerHTML = `<div style="color:#fecdd3;font-weight:700;">Boot error: ${esc(err?.message || String(err))} — please hard-refresh the page.</div>`;
+    }
+  }
 }
 
 if (document.readyState === 'loading') {
